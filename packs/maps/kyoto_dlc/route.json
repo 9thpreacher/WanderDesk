@@ -1,0 +1,116 @@
+{
+  "totalTU": 860,
+  "airportName": "关西国际机场 (KIX)",
+  "palette": {
+    "skyTop": "#c46d68",
+    "skyBottom": "#f2cfab",
+    "farHill": "#7b5c6e",
+    "midHill": "#9e4d47",
+    "roadTop": "#968576",
+    "roadBody": "#6e6157",
+    "accent": "#e04836",
+    "foliage": "#cc543a"
+  },
+  "sceneryTheme": "kyoto_torii_maple",
+  "ambientNpcs": [
+    {
+      "id": "kimono_walker",
+      "name": "和服旅人",
+      "style": "kimono",
+      "minTU": 80,
+      "maxTU": 420,
+      "speed": 11
+    },
+    {
+      "id": "school_cyclist",
+      "name": "鸭川骑行学生",
+      "style": "commuter",
+      "minTU": 460,
+      "maxTU": 800,
+      "speed": 20
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "fushimi_inari",
+      "name": "伏见稻荷千本鸟居",
+      "triggerTU": 260,
+      "gateStyle": "vermilion_torii",
+      "interiorTheme": "shrine_torii",
+      "interiorPalette": {
+        "wall": "#472522",
+        "floor": "#7a6f67",
+        "accent": "#e64833",
+        "lantern": "#ffdb85"
+      },
+      "spots": [
+        { "id": "torii_path", "x": 200, "label": "千本鸟居长廊" },
+        { "id": "shrine_bell", "x": 390, "label": "本殿摇铃祈愿" },
+        { "id": "exit", "x": 565, "label": "山道出口" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "torii_path",
+          "durationSec": 2.2,
+          "bubbleText": "朱红鸟居层层延伸，像走进像素梦境。"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "shrine_bell",
+          "durationSec": 2.0,
+          "bubbleText": "轻轻拉响本殿前的摇铃。"
+        },
+        {
+          "action": "pray_blessing",
+          "targetSpotId": "shrine_bell",
+          "durationSec": 2.8,
+          "bubbleText": "抽到一张大吉签，收进旅行手账！"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 2.0,
+          "bubbleText": "沿着红叶石阶继续漫游京都。"
+        }
+      ]
+    },
+    {
+      "id": "arashiyama_tea",
+      "name": "岚山抹茶茶屋",
+      "triggerTU": 620,
+      "gateStyle": "bamboo_pavilion",
+      "interiorTheme": "matcha_teahouse",
+      "interiorPalette": {
+        "wall": "#384535",
+        "floor": "#82735c",
+        "accent": "#76a856",
+        "lantern": "#f4e1a1"
+      },
+      "spots": [
+        { "id": "tea_counter", "x": 280, "label": "抹茶和菓子吧台" },
+        { "id": "exit", "x": 560, "label": "渡月桥方向出口" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "tea_counter",
+          "durationSec": 2.2,
+          "bubbleText": "岚山微风拂面，点一碗现刷宇治抹茶。"
+        },
+        {
+          "action": "eat_local_food",
+          "targetSpotId": "tea_counter",
+          "durationSec": 3.0,
+          "bubbleText": "红叶羊羹配微苦抹茶，桌面都安静下来了。"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 2.2,
+          "bubbleText": "起身继续沿桂川前行！"
+        }
+      ]
+    }
+  ]
+}

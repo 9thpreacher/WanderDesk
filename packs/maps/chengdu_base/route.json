@@ -1,0 +1,234 @@
+{
+  "totalTU": 100000,
+  "airportName": "成都双流国际机场 (CTU)",
+  "palette": {
+    "skyTop": "#5c8cb8",
+    "skyBottom": "#c9dce8",
+    "farHill": "#62808e",
+    "midHill": "#496d5e",
+    "roadTop": "#c9ad82",
+    "roadBody": "#ae8f66",
+    "accent": "#d94e3f",
+    "foliage": "#3c7a4d"
+  },
+  "sceneryTheme": "chengdu_bamboo_pagoda",
+  "assets": {
+    "sky": "layers/sky.png",
+    "skyOvercast": "layers/sky_overcast.png",
+    "skyNight": "layers/sky_night.png",
+    "midScenery": "layers/mid.png"
+  },
+  "ambientNpcs": [
+    {
+      "id": "teahouse_uncle",
+      "name": "茶馆大爷",
+      "style": "elder_tea",
+      "minTU": 120,
+      "maxTU": 1800,
+      "speed": 10
+    },
+    {
+      "id": "panda_balloon_kid",
+      "name": "提熊猫气球的小孩",
+      "style": "kid_balloon",
+      "minTU": 2400,
+      "maxTU": 5800,
+      "speed": 16
+    },
+    {
+      "id": "cycling_commuter",
+      "name": "巷口慢骑路人",
+      "style": "commuter",
+      "minTU": 6200,
+      "maxTU": 9600,
+      "speed": 22
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "heming_teahouse",
+      "name": "人民公园鹤鸣茶社",
+      "triggerTU": 2000,
+      "gateStyle": "bamboo_pavilion",
+      "interiorTheme": "courtyard_teahouse",
+      "interiorPalette": {
+        "wall": "#3c3228",
+        "floor": "#7a6d5e",
+        "accent": "#d94c3e",
+        "lantern": "#ffcf66"
+      },
+      "assets": {
+        "interiorBackground": "landmarks/heming_teahouse.png"
+      },
+      "spots": [
+        { "id": "tea_table", "x": 310, "label": "竹椅茶桌" },
+        { "id": "exit", "x": 565, "label": "茶社出口" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "tea_table",
+          "durationSec": 1.2,
+          "bubbleText": "走进人民公园鹤鸣茶社，找张竹椅坐下～"
+        },
+        {
+          "action": "rest_and_sip",
+          "targetSpotId": "tea_table",
+          "durationSec": 8.0,
+          "bubbleText": "在鹤鸣茶社喝杯茶，吹吹风，今天也是治愈的一天"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 1.2,
+          "bubbleText": "起身离开茶社，继续漫步成都街头！"
+        }
+      ]
+    },
+    {
+      "id": "jinli_ancient_street",
+      "name": "锦里古街",
+      "triggerTU": 34000,
+      "gateStyle": "red_lantern_arch",
+      "interiorTheme": "jinli_night_market",
+      "interiorPalette": {
+        "wall": "#3c2824",
+        "floor": "#66554b",
+        "accent": "#e8543e",
+        "lantern": "#ffd066"
+      },
+      "spots": [
+        { "id": "gate", "x": 110, "label": "锦里牌坊" },
+        { "id": "food_stall", "x": 275, "label": "三大炮糖油果子摊" },
+        { "id": "tea_stage", "x": 445, "label": "古戏台茶座" },
+        { "id": "exit", "x": 565, "label": "古街后门" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "food_stall",
+          "durationSec": 2.4,
+          "bubbleText": "刚进锦里，先闻到糖油果子的甜香～"
+        },
+        {
+          "action": "eat_local_food",
+          "targetSpotId": "food_stall",
+          "durationSec": 3.0,
+          "bubbleText": "咬一口热乎乎的糖油果子，脆甜不腻！"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "tea_stage",
+          "durationSec": 2.2,
+          "bubbleText": "去古戏台前听一耳朵川剧锣鼓。"
+        },
+        {
+          "action": "rest_and_sip",
+          "targetSpotId": "tea_stage",
+          "durationSec": 2.6,
+          "bubbleText": "盖碗茶微烫，慢摇竹扇看灯笼晃动。"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 2.0,
+          "bubbleText": "心满意足，继续向下一站出发！"
+        }
+      ]
+    },
+    {
+      "id": "panda_base",
+      "name": "大熊猫繁育研究基地",
+      "triggerTU": 18000,
+      "gateStyle": "bamboo_pavilion",
+      "interiorTheme": "bamboo_panda_garden",
+      "interiorPalette": {
+        "wall": "#2f4f3a",
+        "floor": "#7a8c65",
+        "accent": "#4ca66b",
+        "lantern": "#e6f5d0"
+      },
+      "spots": [
+        { "id": "ticket_booth", "x": 165, "label": "竹林检票口" },
+        { "id": "panda_enclosure", "x": 360, "label": "月亮产房竹林" },
+        { "id": "exit", "x": 560, "label": "竹林步道出口" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "ticket_booth",
+          "durationSec": 1.8,
+          "bubbleText": "清晨竹林清凉，排队买张熊猫基地门票。"
+        },
+        {
+          "action": "buy_ticket",
+          "targetSpotId": "ticket_booth",
+          "durationSec": 2.2,
+          "bubbleText": "拿到印着花花图案的纪念票根！"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "panda_enclosure",
+          "durationSec": 2.5,
+          "bubbleText": "穿过翠竹小道，看见滚滚啦！"
+        },
+        {
+          "action": "watch_panda",
+          "targetSpotId": "panda_enclosure",
+          "durationSec": 3.4,
+          "bubbleText": "大熊猫正瘫在木架上咔嚓咔嚓啃嫩笋～"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 2.2,
+          "bubbleText": "拍完照挥挥手，带着好心情上路。"
+        }
+      ]
+    },
+    {
+      "id": "kuanzhai_alley",
+      "name": "宽窄巷子",
+      "triggerTU": 62000,
+      "gateStyle": "grey_brick_courtyard",
+      "interiorTheme": "courtyard_shrine",
+      "interiorPalette": {
+        "wall": "#454a52",
+        "floor": "#7d7973",
+        "accent": "#c87d4b",
+        "lantern": "#f7c873"
+      },
+      "spots": [
+        { "id": "courtyard_wall", "x": 200, "label": "青砖拴马石" },
+        { "id": "incense_altar", "x": 385, "label": "老院祈福香炉" },
+        { "id": "exit", "x": 565, "label": "井巷子出口" }
+      ],
+      "behaviorSequence": [
+        {
+          "action": "walk_to",
+          "targetSpotId": "courtyard_wall",
+          "durationSec": 2.0,
+          "bubbleText": "青砖黛瓦间阳光斜落，脚步不自觉放慢。"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "incense_altar",
+          "durationSec": 2.2,
+          "bubbleText": "在安静的小院香炉前停一停。"
+        },
+        {
+          "action": "pray_blessing",
+          "targetSpotId": "incense_altar",
+          "durationSec": 3.0,
+          "bubbleText": "许个愿：愿今日敲下的每行字都顺利通过！"
+        },
+        {
+          "action": "walk_to",
+          "targetSpotId": "exit",
+          "durationSec": 2.0,
+          "bubbleText": "走出巷口，风里都是桂花香。"
+        }
+      ]
+    }
+  ]
+}

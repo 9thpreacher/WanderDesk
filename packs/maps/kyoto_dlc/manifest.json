@@ -1,0 +1,14 @@
+{
+  "id": "kyoto_dlc",
+  "name": "京都 · 岚山秋叶",
+  "country": "日本",
+  "cityCode": "KIX",
+  "version": "1.0.0",
+  "isFree": false,
+  "description": "DLC 跨国城市包：乘机抵达京都，漫步朱红鸟居、岚山渡月桥与清水寺石阶。",
+  "location": {
+    "latitude": 35.0116,
+    "longitude": 135.7681
+  },
+  "routeFile": "route.json"
+}

@@ -1,0 +1,43 @@
+{
+  "id": "walk_default",
+  "kind": "foot",
+  "speedBonus": 1.0,
+  "bobAmplitudePx": 1.5,
+  "strideFrequency": 7.5,
+  "supportsRainGear": true,
+  "rainGearStyle": "umbrella",
+  "palette": {
+    "hat": "#e0584c",
+    "skin": "#ffe0bd",
+    "coat": "#4494d8",
+    "pants": "#34495e",
+    "backpack": "#c88a4b",
+    "umbrella": "#f26b5e"
+  },
+  "assets": {
+    "spriteSheet": "traveler_walk.png",
+    "rainSpriteSheet": "traveler_rain.png",
+    "frameWidth": 256,
+    "frameHeight": 480,
+    "displayHeight": 168,
+    "rainFrameWidth": 256,
+    "rainFrameHeight": 560,
+    "rainDisplayHeight": 196,
+    "idleActionsSheet": "traveler_idle_actions.png",
+    "idleActionsFrameWidth": 320,
+    "idleActionsFrameHeight": 520,
+    "idleActionsDisplayHeight": 176,
+    "spicyFlySheet": "witch_spicy_fly.png",
+    "spicyFlyFrameWidth": 512,
+    "spicyFlyFrameHeight": 520,
+    "spicyFlyDisplayHeight": 184,
+    "animations": {
+      "idle": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
+      "walk": { "row": 0, "startCol": 0, "frames": 4, "fps": 7 },
+      "rest": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
+      "eat": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
+      "pray": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
+      "wave": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 }
+    }
+  }
+}

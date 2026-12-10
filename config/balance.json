@@ -1,0 +1,50 @@
+{
+  "canvas": {
+    "logicalWidth": 1920,
+    "logicalHeight": 1080,
+    "groundY": 964
+  },
+  "performance": {
+    "activeFps": 60,
+    "idleFps": 18,
+    "idleThresholdMs": 2200
+  },
+  "propulsion": {
+    "charsPerWord": 4.5,
+    "kType": 1.0,
+    "dailyWordSoftCap": 2000,
+    "wordSoftCapMultiplier": 0.45,
+    "kStep": 0.1,
+    "dailyStepSoftCap": 8000,
+    "stepSoftCapMultiplier": 0.25,
+    "maxWalkSpeedTU": 14.0,
+    "pacePresets": {
+      "leisure": {
+        "label": "悠闲漫步",
+        "speedMultiplier": 0.7
+      },
+      "standard": {
+        "label": "标准行进",
+        "speedMultiplier": 1.0
+      },
+      "brisk": {
+        "label": "轻快赶路",
+        "speedMultiplier": 1.45
+      }
+    }
+  },
+  "antiPaste": {
+    "burstWindowMs": 80,
+    "maxBurstChars": 15
+  },
+  "journey": {
+    "pixelsPerTU": 18,
+    "airportApproachDistanceTU": 65,
+    "replaySpeedMultiplier": 6.0
+  },
+  "weather": {
+    "refreshIntervalMinutes": 30,
+    "defaultLatitude": 30.6586,
+    "defaultLongitude": 104.0648
+  }
+}

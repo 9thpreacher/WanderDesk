@@ -1,0 +1,697 @@
+{
+  "totalWords": 100000,
+  "overworldMap": "overworld/chengdu_overworld.png",
+  "finaleCG": "cg/cg_siguniang.png",
+  "prologue": {
+    "durationSec": 19.2,
+    "videoDurationSec": 10.0,
+    "introFramesDir": "intro_frames",
+    "titleMain": "Chapter I: Chengdu Adventure",
+    "titleSub": "Sanxingdui",
+    "caption": {
+      "zh": "呜呜呜，飞行扫帚断了，怎么办？",
+      "en": "Waaah, my flying broom snapped! What should I do?"
+    }
+  },
+  "acts": [
+    {
+      "act": 1,
+      "id": "act1_sanxingdui",
+      "title": { "zh": "第一幕 · 广汉三星堆", "en": "Act 1 · Sanxingdui Ruins" },
+      "startTU": 0,
+      "endTU": 15000,
+      "midLayer": "layers/mid_sanxingdui.png",
+      "overworldPoint": { "x": 0.84, "y": 0.25 },
+      "nightMode": false,
+      "forcedStarryNight": false,
+      "segments": [
+        {
+          "id": "act1_hepan",
+          "label": { "zh": "鸭子河畔", "en": "Yazi Riverbank" },
+          "asset": "chapters/act1/hepan.jpeg",
+          "startTU": 0,
+          "endTU": 150
+        },
+        {
+          "id": "act1_zulin",
+          "label": { "zh": "幽深竹林", "en": "Bamboo Trail" },
+          "asset": "chapters/act1/zulin.jpeg",
+          "startTU": 150,
+          "endTU": 300
+        },
+        {
+          "id": "act1_zhulin2",
+          "label": { "zh": "竹林变奏", "en": "Bamboo Trail II" },
+          "asset": "chapters/act1/zhulin2.jpeg",
+          "startTU": 300,
+          "endTU": 450
+        },
+        {
+          "id": "act1_zulin3",
+          "label": { "zh": "幽深竹林·远山段", "en": "Bamboo Trail III" },
+          "asset": "chapters/act1/zulin3.jpeg",
+          "startTU": 450,
+          "endTU": 730
+        },
+        {
+          "id": "act1_zulinchu",
+          "label": { "zh": "竹林出口·纵目遗迹", "en": "Ruins Gate" },
+          "asset": "chapters/act1/zulinchu.jpeg",
+          "startTU": 730,
+          "endTU": 1010
+        },
+        {
+          "id": "act1_chuzulin2",
+          "label": { "zh": "出林石阶·市集前哨", "en": "Outpost Trail" },
+          "asset": "chapters/act1/chuzulin2.jpeg",
+          "startTU": 1010,
+          "endTU": 1290
+        },
+        {
+          "id": "act1_jishi",
+          "label": { "zh": "古蜀青铜市集", "en": "Bronze Market" },
+          "asset": "chapters/act1/jishi.jpeg",
+          "startTU": 1290,
+          "endTU": 1600
+        }
+      ],
+      "npcs": [
+        {
+          "id": "npc_sparse_sunwheel_1",
+          "name": { "zh": "提太阳轮路人", "en": "Sunwheel Passerby" },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 0,
+          "col": 0,
+          "frames": 5,
+          "fps": 6.5,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "oncoming_walk",
+          "triggerTU": 1220,
+          "minTU": 920,
+          "maxTU": 1460,
+          "walkSpeedTU": 15,
+          "facing": -1,
+          "depthOffsetY": -16,
+          "depthScale": 0.92,
+          "displayHeight": 148
+        },
+        {
+          "id": "npc_sparse_basket_1",
+          "name": { "zh": "背篓赶路村民", "en": "Basket Villager" },
+          "sheet": "npcs/5z.png",
+          "kind": "anim_row",
+          "row": 1,
+          "col": 0,
+          "frames": 5,
+          "fps": 6,
+          "gridCols": 5,
+          "gridRows": 2,
+          "behavior": "oncoming_walk",
+          "triggerTU": 1380,
+          "minTU": 1020,
+          "maxTU": 1560,
+          "walkSpeedTU": 12,
+          "facing": -1,
+          "depthOffsetY": 13,
+          "depthScale": 1.05,
+          "displayHeight": 148
+        },
+        {
+          "id": "npc_crowd_ding_1",
+          "name": { "zh": "捧青铜鼎路人", "en": "Bronze-Ding Passerby" },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 1,
+          "col": 0,
+          "frames": 5,
+          "fps": 6,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "oncoming_walk",
+          "triggerTU": 1700,
+          "minTU": 1360,
+          "maxTU": 2040,
+          "walkSpeedTU": 14,
+          "facing": -1,
+          "depthOffsetY": -18,
+          "depthScale": 0.91,
+          "displayHeight": 148
+        },
+        {
+          "id": "npc_crowd_sunwheel_2",
+          "name": { "zh": "赶集路人", "en": "Market Passerby" },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 0,
+          "col": 0,
+          "frames": 5,
+          "fps": 7,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "oncoming_walk",
+          "triggerTU": 1840,
+          "minTU": 1450,
+          "maxTU": 2040,
+          "walkSpeedTU": 18,
+          "facing": -1,
+          "depthOffsetY": 14,
+          "depthScale": 1.06,
+          "displayHeight": 148
+        },
+        {
+          "id": "npc_crowd_basket_2",
+          "name": { "zh": "背篓市集村民", "en": "Villager Shopper" },
+          "sheet": "npcs/5z.png",
+          "kind": "anim_row",
+          "row": 1,
+          "col": 0,
+          "frames": 5,
+          "fps": 6.2,
+          "gridCols": 5,
+          "gridRows": 2,
+          "behavior": "oncoming_walk",
+          "triggerTU": 1960,
+          "minTU": 1480,
+          "maxTU": 2040,
+          "walkSpeedTU": 13,
+          "facing": -1,
+          "depthOffsetY": -14,
+          "depthScale": 0.93,
+          "displayHeight": 148
+        },
+        {
+          "id": "npc_jishi_bronze_merchant",
+          "name": { "zh": "青铜面具商贩", "en": "Bronze Mask Merchant" },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 2,
+          "col": 0,
+          "frames": 3,
+          "fps": 2.4,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "showcase",
+          "triggerTU": 1775,
+          "facing": 1,
+          "depthOffsetY": -22,
+          "depthScale": 0.9,
+          "displayHeight": 152
+        },
+        {
+          "id": "npc_jishi_gold_merchant",
+          "name": { "zh": "黄金面具商贩", "en": "Gold Mask Merchant" },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 3,
+          "col": 0,
+          "frames": 3,
+          "fps": 2.2,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "showcase",
+          "triggerTU": 1920,
+          "facing": -1,
+          "depthOffsetY": -22,
+          "depthScale": 0.9,
+          "displayHeight": 152
+        }
+      ]
+    },
+    {
+      "act": 2,
+      "id": "act2_panda",
+      "title": { "zh": "第二幕 · 熊猫基地", "en": "Act 2 · Panda Base" },
+      "startTU": 15000,
+      "endTU": 32000,
+      "midLayer": "layers/mid_panda.png",
+      "overworldPoint": { "x": 0.42, "y": 0.27 }
+    },
+    {
+      "act": 3,
+      "id": "act3_jinli",
+      "title": { "zh": "第三幕 · 锦里古街", "en": "Act 3 · Jinli Ancient Street" },
+      "startTU": 32000,
+      "endTU": 55000,
+      "midLayer": "layers/mid.png",
+      "overworldPoint": { "x": 0.53, "y": 0.62 },
+      "sponsorSlot": {
+        "slotId": "jinli_stall",
+        "label": "锦里招商小摊位",
+        "brandName": ""
+      }
+    },
+    {
+      "act": 4,
+      "id": "act4_cloud_hotel",
+      "title": { "zh": "第四幕 · 城市云端酒店", "en": "Act 4 · Cloud Sky Hotel" },
+      "startTU": 55000,
+      "endTU": 70000,
+      "midLayer": "layers/mid.png",
+      "overworldPoint": { "x": 0.65, "y": 0.44 },
+      "nightMode": true,
+      "sponsorSlot": {
+        "slotId": "cloud_hotel",
+        "label": "云端酒店冠名位",
+        "brandName": ""
+      }
+    },
+    {
+      "act": 5,
+      "id": "act5_dujiangyan",
+      "title": { "zh": "第五幕 · 都江堰 & 青城山", "en": "Act 5 · Dujiangyan & Mt. Qingcheng" },
+      "startTU": 70000,
+      "endTU": 90000,
+      "midLayer": "layers/mid.png",
+      "overworldPoint": { "x": 0.11, "y": 0.28 }
+    },
+    {
+      "act": 6,
+      "id": "act6_siguniang",
+      "title": { "zh": "第六幕 · 四姑娘山日照金山", "en": "Act 6 · Mt. Siguniang Finale" },
+      "startTU": 90000,
+      "endTU": 100000,
+      "midLayer": "layers/mid.png",
+      "overworldPoint": { "x": 0.18, "y": 0.68 }
+    }
+  ],
+  "events": [
+    {
+      "id": "sxd_hepan_realm",
+      "act": 1,
+      "triggerTU": 20,
+      "effect": "bronze_dust",
+      "durationSec": 4.2,
+      "title": { "zh": "鸭子河畔 · 启程", "en": "Yazi Riverbank · Departure" },
+      "bubble": {
+        "zh": "鸭子河畔的微风真舒服呀，顺着青石板路走进竹林看看吧～",
+        "en": "The breeze by Yazi River feels wonderful—let's follow the stone path into the bamboo trail~"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "鸭子河畔的微风真舒服呀，顺着青石板路走进竹林看看吧～",
+            "en": "The breeze by Yazi River feels wonderful—let's follow the stone path into the bamboo trail~"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_zulin_walk",
+      "act": 1,
+      "triggerTU": 210,
+      "effect": "bamboo_leaf",
+      "durationSec": 4.0,
+      "title": { "zh": "幽深竹林 · 萤火石阶", "en": "Bamboo Trail · Firefly Steps" },
+      "bubble": {
+        "zh": "这片幽深的竹林好安静，青石板路上还有萤火微光在引路呢～",
+        "en": "This deep bamboo trail is so quiet—and glowing fireflies are lighting the stone steps ahead~"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "这片幽深的竹林好安静，青石板路上还有萤火微光在引路呢～",
+            "en": "This deep bamboo trail is so quiet—and glowing fireflies are lighting the stone steps ahead~"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_zhulin2_walk",
+      "act": 1,
+      "triggerTU": 370,
+      "effect": "bamboo_leaf",
+      "durationSec": 4.0,
+      "title": { "zh": "竹林深处 · 古石灯笼", "en": "Deep Bamboo · Stone Lantern" },
+      "bubble": {
+        "zh": "路边出现了一盏古朴的石灯笼，竹影和晚风融在一起真治愈！",
+        "en": "An ancient stone lantern appeared by the bamboo fence—the bamboo shadows and evening breeze feel so healing!"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "路边出现了一盏古朴的石灯笼，竹影和晚风融在一起真治愈！",
+            "en": "An ancient stone lantern appeared by the bamboo fence—the bamboo shadows and evening breeze feel so healing!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_zulin3_walk",
+      "act": 1,
+      "triggerTU": 680,
+      "effect": "bamboo_leaf",
+      "durationSec": 4.0,
+      "title": { "zh": "竹林深处 · 远山微光", "en": "Bamboo Trail · Distant Horizon" },
+      "bubble": {
+        "zh": "穿过翠竹林海，远处的山峦与晚霞已经慢慢露出来啦～",
+        "en": "Beyond the emerald bamboo sea, distant hills and dusk clouds are coming into view~"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "穿过翠竹林海，远处的山峦与晚霞已经慢慢露出来啦～",
+            "en": "Beyond the emerald bamboo sea, distant hills and dusk clouds are coming into view~"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_zulinchu_mask",
+      "act": 1,
+      "triggerTU": 980,
+      "effect": "bronze_dust",
+      "durationSec": 4.2,
+      "title": { "zh": "竹林出口 · 纵目遗迹", "en": "Ruins Gate · Protruding-Eye Mask" },
+      "bubble": {
+        "zh": "哇！走出竹林就看见巨大的青铜纵目面具遗迹，好震撼！",
+        "en": "Whoa! Right outside the bamboo trail stands a giant bronze protruding-eye mask ruin—so awe-inspiring!"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "哇！走出竹林就看见巨大的青铜纵目面具遗迹，好震撼！",
+            "en": "Whoa! Right outside the bamboo trail stands a giant bronze protruding-eye mask ruin—so awe-inspiring!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_head_drop_egg",
+      "act": 1,
+      "triggerTU": 1060,
+      "effect": "head_drop_egg",
+      "durationSec": 14.0,
+      "title": { "zh": "奇遇彩蛋 · 掉头赔礼", "en": "Easter Egg · Head-Drop Gift" },
+      "bubble": {
+        "zh": "路边青铜小人脑袋滚落吓哭小魔女，装回后鞠躬送出古蜀青铜耳环赔礼！",
+        "en": "A bronze passerby's head rolled off and startled the little witch—then he bowed and gifted ancient bronze earrings!"
+      }
+    },
+    {
+      "id": "sxd_chuzulin2_walk",
+      "act": 1,
+      "triggerTU": 1260,
+      "effect": "bronze_dust",
+      "durationSec": 4.0,
+      "title": { "zh": "出林石阶 · 火把长街", "en": "Outpost Trail · Torchlit Cart" },
+      "bubble": {
+        "zh": "路边点起了温暖的火把与木质货车，前面一定有热闹的集市！",
+        "en": "Warm torches and wooden carts line the road—there must be a lively market just ahead!"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "路边点起了温暖的火把与木质货车，前面一定有热闹的集市！",
+            "en": "Warm torches and wooden carts line the road—there must be a lively market just ahead!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_jishi_arrival",
+      "act": 1,
+      "triggerTU": 1500,
+      "effect": "bronze_dust",
+      "durationSec": 4.2,
+      "title": { "zh": "古蜀青铜市集", "en": "Ancient Shu Bronze Market" },
+      "bubble": {
+        "zh": "好热闹的古蜀市集呀！货摊上摆满了太阳轮、黄金面具和青铜尊！",
+        "en": "What a bustling Ancient Shu market! Stalls are brimming with Sun Wheels, gold masks, and bronze vessels!"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "好热闹的古蜀市集呀！货摊上摆满了太阳轮、黄金面具和青铜尊！",
+            "en": "What a bustling Ancient Shu market! Stalls are brimming with Sun Wheels, gold masks, and bronze vessels!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_mask",
+      "act": 1,
+      "triggerTU": 4400,
+      "effect": "bronze_dust",
+      "durationSec": 8.0,
+      "title": { "zh": "竹林出口 · 纵目面具", "en": "Ruins Gate · Protruding-Eye Mask" },
+      "bubble": {
+        "zh": "【纵目面具】古蜀星辰结界把时间定格在星夜，顺着石板路往前就能看见神树圣坛。",
+        "en": "[Protruding-Eye Mask] The Ancient Shu Starry Barrier holds this realm in eternal starlight."
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "面具引路长老", "en": "Masked Guide" },
+          "text": {
+            "zh": "远道而来的小旅人，欢迎来到古蜀星辰结界。这里被神树星辉守护，永远停留在宁静的星夜。",
+            "en": "Welcome, young traveler, to the Ancient Shu Starry Barrier. Protected by the Sacred Tree, this realm rests in eternal starlight."
+          }
+        },
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "原来如此！那尊青铜纵目面具好威严呀，谢谢长老指路！",
+            "en": "So that's why! That bronze protruding-eye mask looks so majestic—thank you for guiding me!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_jishi_market",
+      "act": 1,
+      "triggerTU": 6200,
+      "effect": "bronze_dust",
+      "durationSec": 8.0,
+      "title": { "zh": "古蜀青铜市集", "en": "Ancient Shu Bronze Market" },
+      "bubble": {
+        "zh": "来看看古蜀太阳轮与青铜鼎吧！太阳神鸟的光芒能指引迷途的旅人。",
+        "en": "Come see the Ancient Shu Sun Wheels and bronze vessels! Their glow guides wandering travelers."
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "金面青铜匠人", "en": "Gold-Mask Artisan" },
+          "text": {
+            "zh": "瞧瞧这些太阳轮、黄金面具和青铜尊！它们都是古蜀人献给太阳神鸟与星辰的礼器。",
+            "en": "Take a look at these Sun Wheels, gold masks, and bronze vessels—crafted to honor the Sunbird and stars!"
+          }
+        },
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "哇，青铜器在星光下闪闪发亮，市集比想象中还要热闹呀！",
+            "en": "Whoa, the bronzeware shimmers under the starlight—this market is so lively!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_yanwuchang_arena",
+      "act": 1,
+      "triggerTU": 8800,
+      "effect": "bronze_dust",
+      "durationSec": 8.0,
+      "title": { "zh": "古蜀青铜练武场", "en": "Ancient Shu Martial Arena" },
+      "bubble": {
+        "zh": "青铜武士每日在此挥戈演武，守护通天青铜神树圣坛！",
+        "en": "Bronze warriors train with halberds here daily to guard the Sacred Bronze Tree!"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "挥戈青铜武士", "en": "Halberd Warrior" },
+          "text": {
+            "zh": "喝！我等青铜武士在此演武练戈，只为守护前方通天青铜神树圣坛的安宁！",
+            "en": "Hah! We bronze warriors drill our halberds here each night to guard the Sacred Tree ahead!"
+          }
+        },
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "好帅气的挥戈身手！我也得打起精神，前面就是神树圣坛啦！",
+            "en": "What sharp halberd form! Time to pick up my pace—the Sacred Tree altar is just ahead!"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_sacred_tree",
+      "act": 1,
+      "triggerTU": 12000,
+      "effect": "bronze_starlight_unlock",
+      "unlockSkill": {
+        "id": "bronze_starlight",
+        "name": { "zh": "古蜀星光术", "en": "Ancient Shu Starlight" }
+      },
+      "durationSec": 8.0,
+      "title": { "zh": "通天青铜神树圣坛 · 星光共鸣", "en": "Sacred Bronze Tree · Starlight Resonance" },
+      "bubble": {
+        "zh": "青铜神树星尘共振！解锁永久技能【古蜀星光术】：夜晚魔杖自动亮起微光 ✨",
+        "en": "Bronze Sacred Tree resonance! Unlocked [Ancient Shu Starlight]: wand glows at night ✨"
+      },
+      "lines": [
+        {
+          "speaker": { "zh": "神树大祭司", "en": "High Priest" },
+          "text": {
+            "zh": "九只金乌栖息的通天青铜神树感受到了你的脚步，古蜀星光正在为你祝福！",
+            "en": "The towering Sacred Bronze Tree of the nine golden sunbirds senses your journey and blesses you with starlight!"
+          }
+        },
+        {
+          "speaker": { "zh": "小魔女", "en": "Little Witch" },
+          "text": {
+            "zh": "青铜神树好震撼！解锁永久技能【古蜀星光术】，以后走夜路魔杖也会发光了 ✨",
+            "en": "The Sacred Tree is breathtaking! Unlocked [Ancient Shu Starlight]—now my wand glows in the dark ✨"
+          }
+        }
+      ]
+    },
+    {
+      "id": "panda_huahua",
+      "act": 2,
+      "triggerTU": 20000,
+      "effect": "bamboo_leaf",
+      "durationSec": 5.5,
+      "bubble": {
+        "zh": "【花花名场面】看那颗圆滚滚的“三角饭团”坐姿，慢悠悠啃嫩笋太治愈了！",
+        "en": "[Huahua] Look at that round 'onigiri' sitting pose—munching bamboo so peacefully!"
+      }
+    },
+    {
+      "id": "panda_busking",
+      "act": 2,
+      "triggerTU": 26000,
+      "effect": "cute_fortune_unlock",
+      "unlockSkill": {
+        "id": "cute_fortune",
+        "name": { "zh": "萌态生财术", "en": "Charming Busker" }
+      },
+      "durationSec": 6.5,
+      "bubble": {
+        "zh": "邮差包空空没钱进城？学花花歪头卖萌+星光剪影表演，赚到第一桶金！解锁【萌态生财术】",
+        "en": "Empty postman bag? Learned Huahua's head-tilt + starlight shadow show—earned first gold! Unlocked [Charming Busker]"
+      }
+    },
+    {
+      "id": "jinli_sandapao",
+      "act": 3,
+      "triggerTU": 36000,
+      "effect": "none",
+      "durationSec": 5.0,
+      "bubble": {
+        "zh": "【三大炮】咚、咚、咚！糯米团子飞跃木案裹满黄豆粉和红糖浆～",
+        "en": "[Sandapao] Bam, bam, bam! Sweet glutinous rice balls coated in soybean flour & brown sugar~"
+      }
+    },
+    {
+      "id": "jinli_snacks",
+      "act": 3,
+      "triggerTU": 40000,
+      "effect": "none",
+      "durationSec": 5.0,
+      "bubble": {
+        "zh": "【糖油果子 & 蛋烘糕】外酥里糯的红糖脆球，配刚出炉的奶油肉松蛋烘糕！",
+        "en": "[Tangyouguozi & Egg Pancake] Crispy caramelized rice balls with warm street pancakes!"
+      }
+    },
+    {
+      "id": "jinli_bianlian",
+      "act": 3,
+      "triggerTU": 45000,
+      "effect": "fire_sparks",
+      "durationSec": 5.5,
+      "bubble": {
+        "zh": "【川剧变脸吐火】锣鼓一响红袍翻飞，喷出的炽热火光映亮整条锦里！",
+        "en": "[Sichuan Opera Face-Changing] Drums roll, masks flash, and fire lights up Jinli!"
+      }
+    },
+    {
+      "id": "jinli_spicy_fly",
+      "act": 3,
+      "triggerTU": 50000,
+      "effect": "spicy_fly_cutscene",
+      "unlockSkill": {
+        "id": "spicy_flight_proto",
+        "name": { "zh": "吃辣能飞（雏形）", "en": "Spicy Flight (Proto)" }
+      },
+      "durationSec": 6.8,
+      "bubble": {
+        "zh": "嘶哈——牛油火锅辣到喷火！骑着冒火的拖把在半空狂飞一圈摔回地面！解锁【吃辣能飞（雏形）】",
+        "en": "Spicy hotpot fire breath! Blasted through the air on a flaming mop! Unlocked [Spicy Flight (Proto)]"
+      }
+    },
+    {
+      "id": "cloud_hotel_night",
+      "act": 4,
+      "triggerTU": 58000,
+      "effect": "chili_thruster_unlock",
+      "unlockSkill": {
+        "id": "chili_thruster",
+        "name": { "zh": "紧急辣椒推进器", "en": "Emergency Chili Thruster" }
+      },
+      "durationSec": 6.5,
+      "bubble": {
+        "zh": "入住城市云端酒店夜景露台！嚼一颗红辣椒试飞成功，进化为永久技能【紧急辣椒推进器】🌶️",
+        "en": "Checked into Cloud Sky Hotel night terrace! Test flight with a red chili succeeded -> [Emergency Chili Thruster] 🌶️"
+      }
+    },
+    {
+      "id": "dujiangyan_wisdom",
+      "act": 5,
+      "triggerTU": 78000,
+      "effect": "water_motes",
+      "durationSec": 5.5,
+      "bubble": {
+        "zh": "【都江堰】鱼嘴分水、飞沙堰泄洪、宝瓶口引流——两千年无坝治水的顺势智慧。",
+        "en": "[Dujiangyan] Two millennia of damless water wisdom—guiding the Min River with nature."
+      }
+    },
+    {
+      "id": "qingcheng_broom_reforge",
+      "act": 5,
+      "triggerTU": 85000,
+      "effect": "wind_glide_unlock",
+      "unlockSkill": {
+        "id": "wind_glide",
+        "name": { "zh": "顺势御风诀", "en": "Wind-Riding Art" }
+      },
+      "durationSec": 6.5,
+      "bubble": {
+        "zh": "【青城山道法自然】山泉灵气中扫帚重铸完成！解锁永久技能【顺势御风诀】（心流打字时御风滑行）",
+        "en": "[Mt. Qingcheng] Broom reforged in mountain spring mist! Unlocked [Wind-Riding Art] (glides during typing flow)"
+      }
+    },
+    {
+      "id": "siguniang_finale",
+      "act": 6,
+      "triggerTU": 95000,
+      "effect": "siguniang_finale_cg",
+      "durationSec": 12.0,
+      "bubble": {
+        "zh": "抵达四姑娘山！日照金山照亮云海，盖下《成都篇 · 十万字通关邮戳》✨",
+        "en": "Arrived at Mt. Siguniang! Golden sunrise over the sea of clouds—Chengdu 100k-Word Stamp cleared ✨"
+      }
+    }
+  ],
+  "easterEgg": {
+    "localTime": "20:08",
+    "minTodayWords": 800,
+    "maxTodayWords": 816,
+    "durationSec": 15.0,
+    "cg": "cg/cg_siguniang.png",
+    "title": {
+      "zh": "限定彩蛋 · 20:08 四姑娘山日照金山",
+      "en": "Secret Easter Egg · 20:08 Golden Sunrise at Mt. Siguniang"
+    },
+    "caption": {
+      "zh": "夜色 20:08 与第 800~816 字的温柔相遇：小魔女御风飞越金色雪山云海 ✨",
+      "en": "A gentle rendezvous at 20:08 & 800–816 words: soaring across golden snow peaks ✨"
+    }
+  }
+}

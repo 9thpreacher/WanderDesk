@@ -1,0 +1,8 @@
+{
+  "id": "retro_bike_dlc",
+  "name": "复古像素单车",
+  "version": "1.0.0",
+  "isFree": false,
+  "description": "DLC 坐骑包：薄荷绿复古城市单车，配备车铃与雨天披风。",
+  "mountFile": "mount.json"
+}

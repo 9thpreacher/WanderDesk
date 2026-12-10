@@ -1,0 +1,8 @@
+{
+  "id": "walk_default",
+  "name": "轻装徒步旅人",
+  "version": "1.0.0",
+  "isFree": true,
+  "description": "默认像素徒步旅人，配备红帽背包与雨天透明小伞。",
+  "mountFile": "mount.json"
+}

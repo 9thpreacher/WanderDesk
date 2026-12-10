@@ -1,0 +1,19 @@
+{
+  "id": "retro_bike_dlc",
+  "kind": "bicycle",
+  "speedBonus": 1.25,
+  "bobAmplitudePx": 1.0,
+  "strideFrequency": 10.0,
+  "supportsRainGear": true,
+  "rainGearStyle": "raincoat",
+  "palette": {
+    "hat": "#f5c242",
+    "skin": "#ffe0bd",
+    "coat": "#3fa88f",
+    "pants": "#2d3b4d",
+    "backpack": "#b56c47",
+    "umbrella": "#f5c242",
+    "vehicleFrame": "#52c4a8",
+    "vehicleWheel": "#28303d"
+  }
+}

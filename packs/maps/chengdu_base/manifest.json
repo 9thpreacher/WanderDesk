@@ -1,0 +1,14 @@
+{
+  "id": "chengdu_base",
+  "name": "成都 · 锦官慢行",
+  "country": "中国",
+  "cityCode": "CTU",
+  "version": "1.0.0",
+  "isFree": true,
+  "description": "天府之国慢节奏漫游：穿过红灯笼锦里、竹林熊猫基地与青瓦宽窄巷子。",
+  "location": {
+    "latitude": 30.6586,
+    "longitude": 104.0648
+  },
+  "routeFile": "route.json"
+}
