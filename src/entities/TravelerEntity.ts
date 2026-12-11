@@ -31,6 +31,8 @@ export class TravelerEntity {
   private readonly shadowGraphics = new Graphics();
   private readonly bodyGraphics = new Graphics();
   private readonly spriteVisual = new Sprite();
+  private readonly goggleSprite = new Sprite(Texture.EMPTY);
+  private readonly fireballGfx = new Graphics();
   private readonly rainGearGraphics = new Graphics();
   private readonly idleTheaterParticles = new Graphics();
   private readonly idleBubbleContainer = new Container();
@@ -57,10 +59,25 @@ export class TravelerEntity {
   private hasBronzeStarlight = false;
   private isNightAtmosphere = false;
   private windGlideActive = false;
+  private hoverMode = false;
+  private exhaustedNoodleMode = false;
+  private exhaustedTimerSec = 0;
+  private goggleFrames: Texture[] = [];
+  private goggleLoading = false;
+  private goggleUnlocked = false;
+  private goggleExpr: 0 | 1 | 2 | 3 | 4 | 5 = 0;
+  private goggleExprTimerSec = 0;
+  private goggleAnticFrame: 0 | 3 | 4 | 5 = 0;
+  private goggleAnticTimerSec = 3.8;
+  private goggleLastAntic: 3 | 4 | 5 = 5;
+  private fireballTimerSec = 0;
+  private fireballImpactFired = false;
+  private fireballImpactCb: (() => void) | null = null;
   private singleTexture: Texture | null = null;
   private hasNormalSheet = false;
   private hasRainSheet = false;
   private visualScaleMult = 1.0;
+  private roadDepthScale = 1.0;
   private viewportWidth = 1920;
   private viewportHeight = 1080;
   private lastBubbleText = '';
@@ -70,6 +87,9 @@ export class TravelerEntity {
 
     this.spriteVisual.anchor.set(0.5, 1.0);
     this.spriteVisual.visible = false;
+
+    this.goggleSprite.anchor.set(0.5, 0.5);
+    this.goggleSprite.visible = false;
 
     this.idleBubbleText = new Text({
       text: '',
@@ -91,7 +111,9 @@ export class TravelerEntity {
     this.container.addChild(this.shadowGraphics);
     this.container.addChild(this.mount.container);
     this.container.addChild(this.bodyGraphics);
+    this.container.addChild(this.goggleSprite);
     this.container.addChild(this.spriteVisual);
+    this.container.addChild(this.fireballGfx);
     this.container.addChild(this.rainGearGraphics);
     this.container.addChild(this.idleTheaterParticles);
     this.container.addChild(this.idleBubbleContainer);
@@ -137,15 +159,18 @@ export class TravelerEntity {
       cellH: number
     ): Partial<Record<TravelerPose, Texture[]>> => {
       const map: Partial<Record<TravelerPose, Texture[]>> = {};
+      const maxCols = Math.max(1, Math.floor(sheet.width / Math.max(1, cellW)));
       (Object.keys(animMap) as TravelerPose[]).forEach((poseKey) => {
         const spec = animMap[poseKey];
+        const startCol = Math.min(spec.startCol ?? 0, maxCols - 1);
+        const frameCount = Math.max(1, Math.min(spec.frames, maxCols - startCol));
         map[poseKey] = PackAssetLoader.sliceSpriteSheet(
           sheet,
           cellW,
           cellH,
           spec.row,
-          spec.frames,
-          spec.startCol ?? 0
+          frameCount,
+          startCol
         );
       });
       return map;
@@ -222,13 +247,28 @@ export class TravelerEntity {
     return this.idleActionFrames.length;
   }
 
+  public isStoryBeatVisualActive(): boolean {
+    return this.storyBubbleTimerSec > 0 || this.spicyFlyActive || this.fireballTimerSec > 0;
+  }
+
+  public clearIdleActionOnly(): void {
+    this.activeIdleActionIndex = null;
+    this.idleTheaterParticles.clear();
+    if (this.storyBubbleTimerSec <= 0) {
+      this.idleBubbleContainer.visible = false;
+    }
+    this.updateSpriteFrame();
+  }
+
   public setIdleActionIndex(index: number | null, bubbleText?: string): void {
     if (index !== null && index >= 0 && index < this.idleActionFrames.length) {
       this.activeIdleActionIndex = index;
       this.updateIdleBubble(bubbleText ?? '');
     } else {
       this.activeIdleActionIndex = null;
-      this.idleBubbleContainer.visible = false;
+      if (this.storyBubbleTimerSec <= 0) {
+        this.idleBubbleContainer.visible = false;
+      }
       this.idleTheaterParticles.clear();
     }
     this.updateSpriteFrame();
@@ -237,11 +277,71 @@ export class TravelerEntity {
   public setNightTint(isNight: boolean): void {
     this.isNightAtmosphere = isNight;
     this.spriteVisual.tint = isNight ? 0xb8cae8 : 0xffffff;
+    this.goggleSprite.tint = isNight ? 0xd6e1ff : 0xffffff;
   }
 
   public setSkillVisuals(hasBronzeStarlight: boolean, windGlideActive: boolean): void {
     this.hasBronzeStarlight = hasBronzeStarlight;
     this.windGlideActive = windGlideActive;
+  }
+
+  public setGoggleVisible(visible: boolean): void {
+    this.goggleUnlocked = visible;
+    if (visible && this.goggleFrames.length === 0 && !this.goggleLoading) {
+      this.goggleLoading = true;
+      void PackAssetLoader.loadPackTexture(
+        'maps',
+        'chengdu_base',
+        'npcs/goggle_spirit.png'
+      ).then((sheet) => {
+        this.goggleLoading = false;
+        if (!sheet) return;
+        const frameCount = sheet.width / Math.max(1, sheet.height) >= 4.5 ? 6 : 3;
+        const cw = Math.floor(sheet.width / frameCount);
+        const ch = sheet.height;
+        this.goggleFrames = PackAssetLoader.sliceSpriteSheet(sheet, cw, ch, 0, frameCount, 0);
+      });
+    }
+  }
+
+  public setGoggleExpression(expr: 0 | 1 | 2 | 3 | 4 | 5, holdSec = 2.6): void {
+    this.goggleExpr = expr;
+    this.goggleExprTimerSec = expr === 0 ? 0 : holdSec;
+  }
+
+  public castMiniFireball(onImpact?: () => void): void {
+    this.fireballTimerSec = 0.93;
+    this.fireballImpactFired = false;
+    this.fireballImpactCb = onImpact ?? null;
+    this.setExhaustedNoodleMode(true, 18.0);
+  }
+
+  public setExhaustedNoodleMode(active: boolean, maxSec = 0): void {
+    this.exhaustedNoodleMode = active;
+    this.exhaustedTimerSec = active ? maxSec : 0;
+    if (!active) {
+      this.spriteVisual.skew.x = 0;
+    }
+  }
+
+  public isExhaustedNoodleMode(): boolean {
+    return this.exhaustedNoodleMode;
+  }
+
+  public setHoverMode(active: boolean): void {
+    if (this.hoverMode !== active) {
+      this.hoverMode = active;
+      this.shadowGraphics.scale.set((active ? 0.72 : 1.0) * this.roadDepthScale);
+    }
+  }
+
+  public setRoadDepthScale(scale: number): void {
+    const clamped = Math.max(0.85, Math.min(1.08, scale));
+    if (Math.abs(this.roadDepthScale - clamped) > 0.001) {
+      this.roadDepthScale = clamped;
+      this.updateSpriteFrame();
+      this.shadowGraphics.scale.set((this.hoverMode ? 0.72 : 1.0) * this.roadDepthScale);
+    }
   }
 
   public setVisualScaleMultiplier(mult: number): void {
@@ -295,12 +395,12 @@ export class TravelerEntity {
     this.idleBubbleBg.roundRect(0, 0, w, h, 12).fill({ color: 0xfffaf0, alpha: 0.96 });
     this.idleBubbleBg.roundRect(0, 0, w, h, 12).stroke({ color: 0x3b2d2a, width: 2 });
 
-    let bx = -Math.round(w / 2);
-    const worldX = this.container.x + bx;
+    let worldOffsetX = -Math.round(w / 2);
+    const worldX = this.container.x + worldOffsetX;
     if (worldX < 24) {
-      bx += 24 - worldX;
+      worldOffsetX += 24 - worldX;
     } else if (worldX + w > this.viewportWidth - 24) {
-      bx -= worldX + w - (this.viewportWidth - 24);
+      worldOffsetX -= worldX + w - (this.viewportWidth - 24);
     }
 
     let by = -Math.round(192 * this.visualScaleMult) - h;
@@ -311,7 +411,9 @@ export class TravelerEntity {
       by -= worldY + h - (this.viewportHeight - 24);
     }
 
-    this.idleBubbleContainer.x = Math.round(bx);
+    // Counter-flip bubble when traveler faces left so text never mirrors backwards
+    this.idleBubbleContainer.scale.x = this.facing;
+    this.idleBubbleContainer.x = Math.round(this.facing * worldOffsetX);
     this.idleBubbleContainer.y = Math.round(by);
   }
 
@@ -362,7 +464,8 @@ export class TravelerEntity {
     ) {
       const frameTex = this.idleActionFrames[this.activeIdleActionIndex];
       this.spriteVisual.texture = frameTex;
-      const desiredHeight = (assets?.idleActionsDisplayHeight ?? 176) * this.visualScaleMult;
+      const desiredHeight =
+        (assets?.idleActionsDisplayHeight ?? 176) * this.visualScaleMult * this.roadDepthScale;
       const scale = desiredHeight / Math.max(1, frameTex.height);
       this.spriteVisual.scale.set(scale);
       this.spriteVisual.y = 0;
@@ -385,14 +488,17 @@ export class TravelerEntity {
     const spec = animMap[this.pose] ?? DEFAULT_ANIMS.idle;
 
     let frameTex: Texture | null = null;
-    let desiredHeight = (assets?.displayHeight ?? 116) * this.visualScaleMult;
+    let desiredHeight = (assets?.displayHeight ?? 116) * this.visualScaleMult * this.roadDepthScale;
 
     if (activeRainSheet) {
       const frames = this.rainFrames[this.pose] ?? this.rainFrames.idle;
       if (frames && frames.length > 0) {
         const idx = Math.floor(this.animTime * spec.fps) % frames.length;
         frameTex = frames[idx];
-        desiredHeight = (assets?.rainDisplayHeight ?? assets?.displayHeight ?? 116) * this.visualScaleMult;
+        desiredHeight =
+          (assets?.rainDisplayHeight ?? assets?.displayHeight ?? 116) *
+          this.visualScaleMult *
+          this.roadDepthScale;
       }
     } else if (this.hasNormalSheet) {
       const frames = this.normalFrames[this.pose] ?? this.normalFrames.idle;
@@ -411,9 +517,21 @@ export class TravelerEntity {
 
     this.spriteVisual.texture = frameTex;
     const scale = desiredHeight / Math.max(1, frameTex.height);
-    this.spriteVisual.scale.set(scale);
+    const hoverLift =
+      this.hoverMode && this.activeIdleActionIndex === null
+        ? (-22 + Math.sin(this.animTime * 2.8) * 5) * this.visualScaleMult
+        : 0;
     const glideLift = this.windGlideActive && this.pose === 'walk' ? -10 : 0;
-    this.spriteVisual.y = this.mount.getRiderOffsetY() + glideLift;
+
+    if (this.exhaustedNoodleMode && this.activeIdleActionIndex === null) {
+      this.spriteVisual.skew.x = Math.sin(this.animTime * 6.5) * 0.11;
+      this.spriteVisual.scale.set(scale * 1.05, scale * 0.9);
+      this.spriteVisual.y = this.mount.getRiderOffsetY() + hoverLift + 8 * this.visualScaleMult;
+    } else {
+      this.spriteVisual.skew.x = 0;
+      this.spriteVisual.scale.set(scale);
+      this.spriteVisual.y = this.mount.getRiderOffsetY() + glideLift + hoverLift;
+    }
     this.spriteVisual.visible = true;
   }
 
@@ -432,6 +550,11 @@ export class TravelerEntity {
     if (this.facing !== dir) {
       this.facing = dir;
       this.container.scale.x = dir;
+      if (this.idleBubbleContainer.visible && this.lastBubbleText) {
+        this.updateIdleBubble(this.lastBubbleText);
+      } else {
+        this.idleBubbleContainer.scale.x = dir;
+      }
     }
   }
 
@@ -486,6 +609,108 @@ export class TravelerEntity {
       }
     }
 
+    if (this.goggleExprTimerSec > 0) {
+      this.goggleExprTimerSec -= dtSec;
+      if (this.goggleExprTimerSec <= 0) {
+        this.goggleExprTimerSec = 0;
+        this.goggleExpr = 0;
+      }
+    } else if (this.goggleUnlocked && this.goggleFrames.length >= 6) {
+      this.goggleAnticTimerSec -= dtSec;
+      if (this.goggleAnticTimerSec <= 0) {
+        if (this.goggleAnticFrame === 0) {
+          const choices: Array<3 | 4 | 5> = [3, 4, 5].filter((c) => c !== this.goggleLastAntic) as Array<
+            3 | 4 | 5
+          >;
+          const picked = choices[Math.floor(Math.random() * choices.length)] ?? 3;
+          this.goggleAnticFrame = picked;
+          this.goggleLastAntic = picked;
+          this.goggleAnticTimerSec = 2.4 + Math.random() * 1.4;
+        } else {
+          this.goggleAnticFrame = 0;
+          this.goggleAnticTimerSec = 3.5 + Math.random() * 2.5;
+        }
+      }
+    }
+
+    if (this.exhaustedNoodleMode && this.exhaustedTimerSec > 0) {
+      this.exhaustedTimerSec -= dtSec;
+      if (this.exhaustedTimerSec <= 0) {
+        this.setExhaustedNoodleMode(false);
+      }
+    }
+
+    this.fireballGfx.clear();
+    if (this.fireballTimerSec > 0) {
+      this.fireballTimerSec -= dtSec;
+      const elapsed = 0.93 - Math.max(0, this.fireballTimerSec);
+      const flightDist = 200 * this.visualScaleMult;
+      const startX = 34 * this.visualScaleMult;
+      const baseY = -94 * this.visualScaleMult;
+      if (elapsed < 0.58) {
+        const p = elapsed / 0.58;
+        const fx = startX + flightDist * p;
+        const fy = baseY - Math.sin(p * Math.PI) * 18 * this.visualScaleMult;
+        const r = 12 * this.visualScaleMult;
+        this.fireballGfx.circle(fx - 14 * this.visualScaleMult, fy + 2, r * 0.55).fill({
+          color: 0xff6e2e,
+          alpha: 0.45,
+        });
+        this.fireballGfx.circle(fx, fy, r * 1.45).fill({ color: 0xff7a29, alpha: 0.38 });
+        this.fireballGfx.circle(fx, fy, r).fill(0xff9e2c);
+        this.fireballGfx.circle(fx + 2, fy - 1, r * 0.55).fill(0xfff4b0);
+      } else {
+        if (!this.fireballImpactFired) {
+          this.fireballImpactFired = true;
+          const cb = this.fireballImpactCb;
+          this.fireballImpactCb = null;
+          cb?.();
+        }
+        const bp = Math.min(1, (elapsed - 0.58) / 0.35);
+        const ix = startX + flightDist;
+        const iy = baseY;
+        const burstR = (18 + bp * 54) * this.visualScaleMult;
+        this.fireballGfx.circle(ix, iy, burstR).fill({
+          color: 0xffa83b,
+          alpha: 0.35 * (1 - bp),
+        });
+        for (let i = 0; i < 8; i++) {
+          const ang = (i / 8) * Math.PI * 2 + bp * 1.1;
+          const sx = ix + Math.cos(ang) * burstR * 0.9;
+          const sy = iy + Math.sin(ang) * burstR * 0.9;
+          this.fireballGfx.circle(sx, sy, 4 * this.visualScaleMult).fill({
+            color: i % 2 === 0 ? 0xffef9e : 0xff6b2b,
+            alpha: 1 - bp,
+          });
+        }
+      }
+    }
+
+    if (this.goggleUnlocked && this.goggleFrames.length > 0 && !this.spicyFlyActive) {
+      const isFullBody = this.goggleFrames.length >= 6;
+      const rawIdx =
+        this.goggleExprTimerSec > 0 ? this.goggleExpr : isFullBody ? this.goggleAnticFrame : 0;
+      const tex = this.goggleFrames[rawIdx] ?? this.goggleFrames[0];
+      this.goggleSprite.texture = tex;
+      const desiredH = (isFullBody ? 78 : 48) * this.visualScaleMult;
+      const gScale = desiredH / Math.max(1, tex.height);
+      this.goggleSprite.scale.set(gScale);
+      const bob = Math.sin(this.animTime * 3.1) * 7 * this.visualScaleMult;
+      if (isFullBody) {
+        this.goggleSprite.x = Math.round(-56 * this.visualScaleMult);
+        this.goggleSprite.y = Math.round(-136 * this.visualScaleMult + bob);
+        this.goggleSprite.rotation =
+          rawIdx === 3 ? Math.sin(this.animTime * 11) * 0.08 : Math.sin(this.animTime * 2.2) * 0.04;
+      } else {
+        this.goggleSprite.x = Math.round(-48 * this.visualScaleMult);
+        this.goggleSprite.y = Math.round(-148 * this.visualScaleMult + bob);
+        this.goggleSprite.rotation = 0;
+      }
+      this.goggleSprite.visible = true;
+    } else {
+      this.goggleSprite.visible = false;
+    }
+
     this.mount.update(dtSec, this.pose === 'walk');
     this.redrawCharacter();
     this.drawIdleTheaterParticles();
@@ -493,6 +718,26 @@ export class TravelerEntity {
 
   private drawIdleTheaterParticles(): void {
     this.idleTheaterParticles.clear();
+
+    // Hover flight shimmering feather motes below boots
+    if (this.hoverMode && !this.spicyFlyActive && this.activeIdleActionIndex === null) {
+      for (let i = 0; i < 3; i++) {
+        const pulse = 0.4 + 0.6 * Math.abs(Math.sin(this.animTime * 3.8 + i * 1.9));
+        const mx = (-14 + i * 14 + Math.sin(this.animTime * 2.5 + i) * 5) * this.visualScaleMult;
+        const my = (-8 - ((this.animTime * 16 + i * 9) % 14)) * this.visualScaleMult;
+        this.idleTheaterParticles
+          .circle(mx, my, 2.5 * this.visualScaleMult * pulse)
+          .fill({ color: 0xffe484, alpha: 0.72 * pulse });
+      }
+    }
+
+    // Exhausted noodle-limbs comedic sweat drops & daze glints
+    if (this.exhaustedNoodleMode && !this.spicyFlyActive && this.activeIdleActionIndex === null) {
+      const drop = (this.animTime * 28) % 20;
+      this.idleTheaterParticles
+        .circle(-18 * this.visualScaleMult, (-124 + drop) * this.visualScaleMult, 2.5 * this.visualScaleMult)
+        .fill({ color: 0x9de1ff, alpha: 0.8 });
+    }
 
     // Skill visual: Ancient Shu Starlight wand glow at night
     if (this.hasBronzeStarlight && this.isNightAtmosphere && !this.spicyFlyActive) {

@@ -41,9 +41,10 @@ export class RetroThermometerHUD {
   private hovered = false;
   private visibleState = true;
   private lockedState = false;
+  private fireballReady = true;
 
   private readonly hudWidth = 148;
-  private readonly hudHeight = 158;
+  private readonly hudHeight = 194;
   private readonly marginRight = 28;
   private readonly marginTop = 36;
 
@@ -214,6 +215,22 @@ export class RetroThermometerHUD {
     return this.hovered;
   }
 
+  public setMiniFireballReady(ready: boolean): void {
+    if (this.fireballReady !== ready) {
+      this.fireballReady = ready;
+      this.redraw();
+    }
+  }
+
+  public hitTestFireball(lx: number, ly: number): boolean {
+    if (!this.visibleState) return false;
+    const cx = this.container.x + 88;
+    const cy = this.container.y + 160;
+    const dx = lx - cx;
+    const dy = ly - cy;
+    return dx * dx + dy * dy <= 24 * 24;
+  }
+
   public getLogicalHitbox(): HitRect | null {
     if (!this.visibleState) return null;
     return {
@@ -285,6 +302,29 @@ export class RetroThermometerHUD {
 
     // Crisp anti-aliased temperature readout
     this.tempText.text = `${Math.round(temp)}°`;
+
+    // Clickable daily Mini Fireball Flame HUD badge below temperature readout
+    const fx = 88;
+    const fy = 160;
+    this.iconGfx.circle(fx, fy, 20).fill({
+      color: this.fireballReady ? 0xff7b2e : 0x262e3d,
+      alpha: this.fireballReady ? 0.25 : 0.72,
+    });
+    this.iconGfx.circle(fx, fy, 16).fill(0x3a2c27);
+    this.iconGfx.circle(fx, fy, 13.5).fill(this.fireballReady ? 0xf26b3a : 0x454f5e);
+    // Stylized flame inner silhouette
+    this.iconGfx
+      .moveTo(fx, fy - 9)
+      .quadraticCurveTo(fx + 7, fy - 2, fx + 5, fy + 5)
+      .quadraticCurveTo(fx, fy + 9, fx - 5, fy + 5)
+      .quadraticCurveTo(fx - 7, fy - 2, fx, fy - 9)
+      .closePath()
+      .fill(this.fireballReady ? 0xffe482 : 0x7b8699);
+    // Ready charge dot ("1" ready / "0" used)
+    this.iconGfx.circle(fx + 11, fy - 11, 5.5).fill(0x281e1c);
+    this.iconGfx
+      .circle(fx + 11, fy - 11, 3.8)
+      .fill(this.fireballReady ? 0x7ef29d : 0x6c7587);
 
     if (this.hovered) {
       this.redrawTooltip();

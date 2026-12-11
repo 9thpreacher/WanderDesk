@@ -60,6 +60,12 @@ const DesktopCanvasView: React.FC = () => {
   const [bubble, setBubble] = useState<TravelerBubbleState>(INITIAL_BUBBLE);
   const [telemetry, setTelemetry] = useState<JourneyTelemetrySnapshot | null>(null);
   const [devPopoverOpen, setDevPopoverOpen] = useState(false);
+  const [cutsceneVideo, setCutsceneVideo] = useState<{
+    active: boolean;
+    src: string | null;
+    fallbackText: string;
+  } | null>(null);
+  const [videoLoadFailed, setVideoLoadFailed] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -68,6 +74,10 @@ const DesktopCanvasView: React.FC = () => {
     const engine = new EngineApp(host, {
       onBubbleChange: setBubble,
       onTelemetryChange: setTelemetry,
+      onCutsceneVideoChange: (state) => {
+        setVideoLoadFailed(false);
+        setCutsceneVideo(state);
+      },
     });
     engineRef.current = engine;
     void engine.init().catch((err) => {
@@ -111,9 +121,60 @@ const DesktopCanvasView: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [telemetry?.immersiveFullscreen]);
 
+  useEffect(() => {
+    if (!cutsceneVideo?.active) return;
+    if (!cutsceneVideo.src || videoLoadFailed) {
+      const timer = window.setTimeout(() => {
+        engineRef.current?.completeVideoCutscene();
+      }, 2000);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [cutsceneVideo, videoLoadFailed]);
+
   return (
     <div className="pj-desktop-root">
       <div ref={hostRef} className="pj-canvas-host" />
+
+      {cutsceneVideo?.active && (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 100,
+            background: '#000000',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            pointerEvents: 'auto',
+          }}
+        >
+          {cutsceneVideo.src && !videoLoadFailed ? (
+            <video
+              src={cutsceneVideo.src}
+              muted
+              autoPlay
+              playsInline
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              onEnded={() => engineRef.current?.completeVideoCutscene()}
+              onError={() => setVideoLoadFailed(true)}
+            />
+          ) : (
+            <div
+              style={{
+                color: '#f5e8c7',
+                fontFamily: '"Georgia", "PingFang SC", serif',
+                fontSize: 28,
+                letterSpacing: 1.5,
+                textAlign: 'center',
+                padding: 24,
+              }}
+            >
+              {cutsceneVideo.fallbackText}
+            </div>
+          )}
+        </div>
+      )}
 
       {telemetry?.immersiveFullscreen && (
         <button

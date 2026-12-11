@@ -25,6 +25,9 @@ export interface StoryDirectorCallbacks {
 
 const PROLOGUE_SEEN_KEY = 'pj_story_prologue_seen_v2';
 const SKILLS_STORAGE_KEY = 'pj_story_unlocked_skills_v1';
+const MINI_FIREBALL_DATE_KEY = 'pj_mini_fireball_date_v1';
+const GOGGLE_UNLOCKED_KEY = 'pj_goggle_unlocked_v1';
+const HOVER_UNLOCKED_KEY = 'pj_hover_unlocked_v1';
 
 /**
  * Orchestrates the 100,000-word 6-act Chengdu narrative, skill unlocks,
@@ -38,10 +41,14 @@ export class StoryDirector {
   private triggeredEventIds = new Set<string>();
   private unlockedSkills = new Set<SkillId>();
   private easterEggTriggeredDate: string | null = null;
+  private miniFireballUsedDate: string | null = null;
+  private goggleUnlocked = false;
+  private hoverUnlocked = false;
 
   constructor(initialMapId: string, callbacks: StoryDirectorCallbacks) {
     this.callbacks = callbacks;
     this.loadUnlockedSkills();
+    this.loadCompanionState();
     this.loadStoryForMap(initialMapId);
   }
 
@@ -87,6 +94,61 @@ export class StoryDirector {
     return this.unlockedSkills.has(id);
   }
 
+  private getLocalDateKey(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
+      now.getDate()
+    ).padStart(2, '0')}`;
+  }
+
+  public isMiniFireballReadyToday(): boolean {
+    return this.miniFireballUsedDate !== this.getLocalDateKey();
+  }
+
+  public consumeMiniFireballToday(): boolean {
+    const today = this.getLocalDateKey();
+    if (this.miniFireballUsedDate === today) {
+      return false;
+    }
+    this.miniFireballUsedDate = today;
+    this.unlockedSkills.add('mini_fireball');
+    this.saveUnlockedSkills();
+    try {
+      localStorage.setItem(MINI_FIREBALL_DATE_KEY, today);
+    } catch {
+      // Ignore
+    }
+    return true;
+  }
+
+  public isGoggleUnlocked(): boolean {
+    return this.goggleUnlocked;
+  }
+
+  public unlockGoggle(): void {
+    if (this.goggleUnlocked) return;
+    this.goggleUnlocked = true;
+    try {
+      localStorage.setItem(GOGGLE_UNLOCKED_KEY, '1');
+    } catch {
+      // Ignore
+    }
+  }
+
+  public isHoverUnlocked(): boolean {
+    return this.hoverUnlocked;
+  }
+
+  public unlockHover(): void {
+    if (this.hoverUnlocked) return;
+    this.hoverUnlocked = true;
+    try {
+      localStorage.setItem(HOVER_UNLOCKED_KEY, '1');
+    } catch {
+      // Ignore
+    }
+  }
+
   public maybeTriggerInitialPrologue(): boolean {
     if (!this.story) return false;
     try {
@@ -110,8 +172,12 @@ export class StoryDirector {
 
   public resetPrologue(): void {
     if (!this.story) return;
+    this.goggleUnlocked = false;
+    this.hoverUnlocked = false;
     try {
       localStorage.removeItem(PROLOGUE_SEEN_KEY);
+      localStorage.removeItem(GOGGLE_UNLOCKED_KEY);
+      localStorage.removeItem(HOVER_UNLOCKED_KEY);
     } catch {
       // Ignore
     }
@@ -144,6 +210,10 @@ export class StoryDirector {
       }
     }
     this.saveUnlockedSkills();
+    if (targetAct.act >= 2) {
+      this.unlockGoggle();
+      this.unlockHover();
+    }
 
     this.callbacks.onActChanged(prevAct, targetAct, showOverworld);
     return targetAct;
@@ -175,6 +245,16 @@ export class StoryDirector {
       if (ev.triggerTU < tu - 1) {
         this.triggeredEventIds.add(ev.id);
       }
+    }
+    if (tu >= 3500) {
+      this.unlockGoggle();
+    } else {
+      this.goggleUnlocked = false;
+    }
+    if (tu >= 15000) {
+      this.unlockHover();
+    } else {
+      this.hoverUnlocked = false;
     }
     this.callbacks.onActChanged(prevAct, matchedAct, false);
     return matchedAct;
@@ -321,6 +401,16 @@ export class StoryDirector {
   private saveUnlockedSkills(): void {
     try {
       localStorage.setItem(SKILLS_STORAGE_KEY, JSON.stringify(Array.from(this.unlockedSkills)));
+    } catch {
+      // Ignore
+    }
+  }
+
+  private loadCompanionState(): void {
+    try {
+      this.miniFireballUsedDate = localStorage.getItem(MINI_FIREBALL_DATE_KEY);
+      this.goggleUnlocked = localStorage.getItem(GOGGLE_UNLOCKED_KEY) === '1';
+      this.hoverUnlocked = localStorage.getItem(HOVER_UNLOCKED_KEY) === '1';
     } catch {
       // Ignore
     }

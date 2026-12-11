@@ -140,13 +140,13 @@ export class PropulsionScaler {
     }
 
     const preset = this.cfg.pacePresets[this.pacePreset] ?? this.cfg.pacePresets.standard;
-    // Steady base cruise speed (6.5 TU/s) that scales up smoothly only when backlog is large
-    const adaptiveSpeed = Math.min(
+    // Steady brisk walk speed (+80% faster than original 6.8 TU/s)
+    const steadySpeed = Math.min(
       this.cfg.maxWalkSpeedTU,
-      Math.max(6.5, this.pendingTU * 1.35)
+      this.pendingTU > 120 ? 13.5 : 12.2
     );
     const stepThisFrame =
-      adaptiveSpeed * preset.speedMultiplier * mountSpeedBonus * Math.max(0.25, this.velocityFactor) * dtSec;
+      steadySpeed * preset.speedMultiplier * mountSpeedBonus * Math.max(0.25, this.velocityFactor) * dtSec;
 
     let advance = Math.min(this.pendingTU, stepThisFrame);
     if (typeof maxAllowedAdvanceTU === 'number') {

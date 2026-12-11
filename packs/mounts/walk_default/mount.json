@@ -32,12 +32,12 @@
     "spicyFlyFrameHeight": 520,
     "spicyFlyDisplayHeight": 184,
     "animations": {
-      "idle": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
-      "walk": { "row": 0, "startCol": 0, "frames": 4, "fps": 7 },
-      "rest": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
-      "eat": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
-      "pray": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 },
-      "wave": { "row": 0, "startCol": 1, "frames": 1, "fps": 1 }
+      "idle": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
+      "walk": { "row": 0, "startCol": 0, "frames": 6, "fps": 12 },
+      "rest": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
+      "eat": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
+      "pray": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
+      "wave": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 }
     }
   }
 }

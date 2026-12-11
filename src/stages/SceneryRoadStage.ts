@@ -35,6 +35,7 @@ interface HeadDropEggRuntime {
   traveler: TravelerEntity;
   onBubble: (text: string, durationSec: number) => void;
   onComplete: () => void;
+  onPopup?: (text: string, x: number, y: number, shakePx?: number) => void;
   phaseIndex: number;
   frames: Texture[];
   bodySprite: Sprite;
@@ -91,7 +92,7 @@ export class SceneryRoadStage extends StageBase {
 
   private fullscreenMode = true;
   private chapterScrollPxPerTU = 4.2;
-  private chapterOverlapPx = 280;
+  private chapterOverlapPx = 96;
   private chapterTotalWorldWidth = 0;
   private chapterPanels: ChapterPanelRuntime[] = [];
   private chapterNpcs: ChapterNpcRuntime[] = [];
@@ -99,6 +100,7 @@ export class SceneryRoadStage extends StageBase {
   private lastChapterSegments: ChapterSegmentSpec[] | null = null;
   private lastChapterNpcs: ChapterNpcSpec[] | null = null;
   private forcedStarryNight = false;
+  private bigBaKnockedOut = false;
   private chapterLoadToken = 0;
   private chapterElapsed = 0;
 
@@ -163,8 +165,8 @@ export class SceneryRoadStage extends StageBase {
       : Math.min(620, this.logicalHeight);
     const stripY = this.logicalHeight - stripHeight;
     const scaleRatio = stripHeight / 620;
-    this.groundY = Math.round(stripY + stripHeight * 0.813);
-    this.chapterOverlapPx = Math.round(280 * scaleRatio);
+    this.groundY = Math.round(stripY + stripHeight * 0.858);
+    this.chapterOverlapPx = Math.round(96 * scaleRatio);
     this.chapterScrollPxPerTU = 4.2 * scaleRatio;
     this.travelerScreenX = Math.round(this.logicalWidth * 0.34);
   }
@@ -183,7 +185,8 @@ export class SceneryRoadStage extends StageBase {
       this.setChapterConfig(
         this.lastChapterSegments,
         this.lastChapterNpcs,
-        this.forcedStarryNight
+        this.forcedStarryNight,
+        true
       );
     } else {
       this.syncAtmosphereVisibility();
@@ -206,7 +209,8 @@ export class SceneryRoadStage extends StageBase {
       this.setChapterConfig(
         this.lastChapterSegments,
         this.lastChapterNpcs,
-        this.forcedStarryNight
+        this.forcedStarryNight,
+        true
       );
     }
     return this.groundY;
@@ -217,11 +221,99 @@ export class SceneryRoadStage extends StageBase {
   }
 
   public getChapterMaxCameraTU(): number {
-    if (!this.chapterSegmentsActive || this.chapterTotalWorldWidth <= 0) {
+    if (!this.chapterSegmentsActive) {
+      return 1560;
+    }
+    if ((this.lastChapterSegments?.length ?? 0) >= 11 || this.chapterPanels.length >= 11) {
+      return 15000;
+    }
+    if (this.chapterTotalWorldWidth <= 0) {
       return 1560;
     }
     const maxCamX = Math.max(0, this.chapterTotalWorldWidth - this.logicalWidth);
     return Math.max(1560, Math.round(maxCamX / Math.max(0.1, this.chapterScrollPxPerTU)));
+  }
+
+  public setBigBaKnockedOut(ko: boolean): void {
+    this.bigBaKnockedOut = ko;
+  }
+
+  private getChapterStops(maxCamX: number): Array<[number, number]> {
+    const p = this.chapterPanels;
+    const clampCam = (x: number) => Math.max(0, Math.min(maxCamX, x));
+    return [
+      [0, clampCam(p[0].worldLeftX)],
+      [800, clampCam(p[1].worldLeftX)],
+      [1450, clampCam(p[2].worldLeftX)],
+      [2000, clampCam(p[3].worldLeftX)],
+      [2500, clampCam(p[4].worldLeftX)],
+      [3350, clampCam(p[5].worldLeftX)],
+      [4200, clampCam(p[6].worldLeftX)],
+      [6100, clampCam(p[6].worldLeftX + p[6].width * 0.65)],
+      [6450, clampCam(p[7].worldLeftX)],
+      [7150, clampCam(p[8].worldLeftX)],
+      [9050, clampCam(p[8].worldLeftX + p[8].width * 0.42)],
+      [9850, clampCam(p[6].worldLeftX + p[6].width * 0.1)],
+      [11750, clampCam(p[6].worldLeftX + p[6].width * 0.65)],
+      [12550, clampCam(p[9].worldLeftX)],
+      [13350, clampCam(p[10].worldLeftX)],
+      [15000, maxCamX],
+    ];
+  }
+
+  public getCameraSpeedCompensation(tu: number): number {
+    if (!this.chapterSegmentsActive || this.chapterPanels.length < 11) {
+      return 1.0;
+    }
+    const maxCamX = Math.max(0, this.chapterTotalWorldWidth - this.logicalWidth);
+    const stops = this.getChapterStops(maxCamX);
+    const basePxPerTU =
+      Math.abs(stops[1][1] - stops[0][1]) / Math.max(1, stops[1][0] - stops[0][0]);
+    if (basePxPerTU <= 0.01) return 1.0;
+
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [t0, x0] = stops[i];
+      const [t1, x1] = stops[i + 1];
+      if (tu >= t0 && tu <= t1) {
+        const localPxPerTU = Math.abs(x1 - x0) / Math.max(1, t1 - t0);
+        if (localPxPerTU <= 0.05) return 1.0;
+        return Math.max(0.25, Math.min(6.0, basePxPerTU / localPxPerTU));
+      }
+    }
+    return 1.0;
+  }
+
+  public resolveChapterCamera(tu: number): { cameraLeftX: number; facing: 1 | -1 } {
+    if (!this.chapterSegmentsActive || this.chapterPanels.length === 0) {
+      return { cameraLeftX: 0, facing: 1 };
+    }
+    const maxCamX = Math.max(0, this.chapterTotalWorldWidth - this.logicalWidth);
+    if (this.chapterPanels.length < 11) {
+      return {
+        cameraLeftX: Math.max(0, Math.min(maxCamX, tu * this.chapterScrollPxPerTU)),
+        facing: 1,
+      };
+    }
+    const stops = this.getChapterStops(maxCamX);
+    if (tu <= stops[0][0]) return { cameraLeftX: stops[0][1], facing: 1 };
+    const last = stops[stops.length - 1];
+    if (tu >= last[0]) return { cameraLeftX: last[1], facing: 1 };
+    for (let i = 0; i < stops.length - 1; i++) {
+      const [t0, x0] = stops[i];
+      const [t1, x1] = stops[i + 1];
+      if (tu >= t0 && tu <= t1) {
+        const frac = (tu - t0) / Math.max(1, t1 - t0);
+        return {
+          cameraLeftX: x0 + (x1 - x0) * frac,
+          facing: x1 < x0 ? -1 : 1,
+        };
+      }
+    }
+    return { cameraLeftX: last[1], facing: 1 };
+  }
+
+  public getTravelerRecommendedFacing(tu: number): 1 | -1 {
+    return this.resolveChapterCamera(tu).facing;
   }
 
   public getTravelerScreenX(): number {
@@ -625,17 +717,26 @@ export class SceneryRoadStage extends StageBase {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Left horizontal cross-fade feather across the 280px overlap zone (fill FULL width w so [leftW, w] stays opaque!)
+    // Left organic wavy cubic-smoothstep cross-fade across the 96px overlap zone
     if (featherLeftRatio > 0) {
-      const leftW = Math.max(1, Math.round(w * featherLeftRatio));
-      const hGrad = ctx.createLinearGradient(0, 0, leftW, 0);
-      hGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      hGrad.addColorStop(0.25, 'rgba(0,0,0,0.16)');
-      hGrad.addColorStop(0.5, 'rgba(0,0,0,0.5)');
-      hGrad.addColorStop(0.75, 'rgba(0,0,0,0.84)');
-      hGrad.addColorStop(1, 'rgba(0,0,0,1)');
-      ctx.fillStyle = hGrad;
-      ctx.fillRect(0, 0, w, h);
+      const leftW = Math.min(w, Math.max(4, Math.round(w * featherLeftRatio)));
+      const imgData = ctx.getImageData(0, 0, leftW, h);
+      const data = imgData.data;
+      for (let y = 0; y < h; y++) {
+        const wave =
+          (Math.sin((y / h) * Math.PI * 5) * 0.14 +
+            Math.sin((y / h) * Math.PI * 11 + 1.3) * 0.08) *
+          leftW;
+        const denom = Math.max(1, leftW - Math.abs(wave) * 1.1);
+        const rowOffset = y * leftW * 4;
+        for (let x = 0; x < leftW; x++) {
+          const t = Math.max(0, Math.min(1, (x - wave) / denom));
+          const smooth = t * t * (3 - 2 * t);
+          const idx = rowOffset + x * 4 + 3;
+          data[idx] = Math.round(data[idx] * smooth);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
     }
 
     const feathered = Texture.from(canvas);
@@ -648,11 +749,26 @@ export class SceneryRoadStage extends StageBase {
   public setChapterConfig(
     segments: ChapterSegmentSpec[] | null,
     npcs: ChapterNpcSpec[] | null,
-    forcedStarryNight: boolean
+    forcedStarryNight: boolean,
+    forceRebuild = false
   ): void {
+    if (
+      !forceRebuild &&
+      segments &&
+      segments.length > 0 &&
+      this.chapterSegmentsActive &&
+      this.lastChapterSegments === segments &&
+      this.lastChapterNpcs === npcs
+    ) {
+      this.forcedStarryNight = forcedStarryNight;
+      this.syncAtmosphereVisibility();
+      return;
+    }
+
     this.lastChapterSegments = segments;
     this.lastChapterNpcs = npcs;
     this.forcedStarryNight = forcedStarryNight;
+    this.bigBaKnockedOut = false;
     this.syncLayoutMetrics();
     const token = ++this.chapterLoadToken;
 
@@ -822,7 +938,8 @@ export class SceneryRoadStage extends StageBase {
     traveler: TravelerEntity,
     onBubble: (text: string, durationSec: number) => void,
     onComplete: () => void,
-    language: 'zh' | 'en' = this.language
+    language: 'zh' | 'en' = this.language,
+    onPopup?: (text: string, x: number, y: number, shakePx?: number) => void
   ): void {
     this.cancelHeadDropEgg();
     const packId = this.mapPack.manifest.id;
@@ -863,6 +980,7 @@ export class SceneryRoadStage extends StageBase {
         traveler,
         onBubble,
         onComplete,
+        onPopup,
         phaseIndex: -1,
         frames,
         bodySprite,
@@ -905,44 +1023,38 @@ export class SceneryRoadStage extends StageBase {
     const charDisplayH = Math.round(166 * scaleMult);
     const cellScale = charDisplayH / Math.max(1, rt.frames[0].height);
 
-    // Phase triggers for dialogue & witch crying expression
+    // Phase triggers for exact T1.3 dialogue & witch crying expression
     const isEn = rt.language === 'en';
     if (t < 1.8 && rt.phaseIndex < 0) {
       rt.phaseIndex = 0;
+      rt.onBubble(isEn ? 'Villager: 𓂀✶◎⌇!' : '青铜路人：𓂀✶◎⌇！', 2.0);
     } else if (t >= 1.8 && t < 3.6 && rt.phaseIndex < 1) {
       rt.phaseIndex = 1;
-      rt.onBubble(
-        isEn
-          ? 'Bronze Passerby: Oops! My bronze mask head latch came loose and rolled off!'
-          : '青铜路人：哎呀！青铜面具脑袋卡扣松掉滚下来了！',
-        2.4
-      );
+      rt.onPopup?.('CLUNK!', Math.round(travX + 115 * scaleMult), Math.round(groundY - 125 * scaleMult), 5);
     } else if (t >= 3.6 && t < 6.2 && rt.phaseIndex < 2) {
       rt.phaseIndex = 2;
       rt.traveler.setIdleActionIndex(4);
       rt.onBubble(
-        isEn
-          ? 'Waaah!! Your head fell right onto the ground!! You scared me so much!'
-          : '呜哇哇！！你的脑袋掉地上了！！吓死我啦呜呜呜！',
+        isEn ? "Juni: Oh no! You don't have a face?!" : '朱妮：天哪！你没有脸的吗？！',
         2.6
       );
     } else if (t >= 6.2 && t < 7.8 && rt.phaseIndex < 3) {
       rt.phaseIndex = 3;
-    } else if (t >= 7.8 && t < 9.6 && rt.phaseIndex < 4) {
-      rt.phaseIndex = 4;
       rt.onBubble(
         isEn
-          ? 'Bronze Passerby: Don’t be scared! Just a loose Ancient Shu latch—popping it right back on~'
-          : '青铜路人：别怕别怕！古蜀机关卡扣装回去就好啦～',
-        2.2
+          ? 'Head: ⌇◎✶—! (My face is right here in my hands!)'
+          : '脑袋：⌇◎✶——！（脸在我手里呢！）',
+        2.4
       );
+    } else if (t >= 7.8 && t < 9.6 && rt.phaseIndex < 4) {
+      rt.phaseIndex = 4;
     } else if (t >= 9.6 && t < 13.0 && rt.phaseIndex < 5) {
       rt.phaseIndex = 5;
       rt.traveler.setIdleActionIndex(null);
       rt.onBubble(
         isEn
-          ? 'Bronze Passerby: So sorry for the fright! Please take these Ancient Shu bronze earrings and enjoy the market!'
-          : '青铜路人：实在吓着你了！这对古蜀青铜耳环送你赔礼，祝你在集市逛得开心！',
+          ? 'Juni: I think I just got an apology gift... because his head fell off?'
+          : '朱妮：我刚才是不是收到了一份赔礼……因为他的脑袋掉地上了？',
         3.4
       );
     }
@@ -1239,8 +1351,7 @@ export class SceneryRoadStage extends StageBase {
 
     // Update viewport-culled chapter NPCs with depth staggering (max 5 visible on screen)
     if (this.chapterSegmentsActive) {
-      const maxCamX = Math.max(0, this.chapterTotalWorldWidth - this.logicalWidth);
-      const cameraLeftX = Math.max(0, Math.min(maxCamX, effectiveTU * this.chapterScrollPxPerTU));
+      const { cameraLeftX } = this.resolveChapterCamera(effectiveTU);
       let visibleCount = 0;
 
       for (const npc of this.chapterNpcs) {
@@ -1268,7 +1379,21 @@ export class SceneryRoadStage extends StageBase {
           npc.currentTU = npc.spec.triggerTU + npc.patrolOffsetTU;
         }
 
-        const screenX = npc.currentTU * this.chapterScrollPxPerTU - cameraLeftX;
+        let screenX: number;
+        if (
+          npc.spec.panelIndex !== undefined &&
+          this.chapterPanels[npc.spec.panelIndex]
+        ) {
+          const panel = this.chapterPanels[npc.spec.panelIndex];
+          const worldX = panel.worldLeftX + panel.width * (npc.spec.panelFrac ?? 0.5);
+          screenX = worldX - cameraLeftX;
+        } else if (this.chapterPanels.length >= 11) {
+          const worldX =
+            this.resolveChapterCamera(npc.currentTU).cameraLeftX + this.logicalWidth * 0.45;
+          screenX = worldX - cameraLeftX;
+        } else {
+          screenX = npc.currentTU * this.chapterScrollPxPerTU - cameraLeftX;
+        }
         const inViewport = screenX >= -160 && screenX <= this.logicalWidth + 160;
         if (!inViewport || visibleCount >= 5) {
           npc.sprite.visible = false;
@@ -1291,13 +1416,23 @@ export class SceneryRoadStage extends StageBase {
               ? npc.patrolDir
               : (npc.spec.facing ?? 1);
 
+        if (npc.spec.id === 'arena_big_ba' && this.bigBaKnockedOut) {
+          npc.sprite.rotation = Math.PI * 0.44;
+          npc.sprite.y = Math.round(this.groundY - 12 * npcScaleMult);
+        } else {
+          npc.sprite.rotation = 0;
+        }
+
         if (npc.spec.kind === 'anim_row' && npc.frames.length > 1) {
           const fps = npc.spec.fps ?? 6;
           const idx = Math.floor((this.chapterElapsed + npc.phase) * fps) % npc.frames.length;
           npc.sprite.texture = npc.frames[idx];
           npc.sprite.scale.set(dir * baseScale, baseScale);
         } else {
-          const breath = 1 + Math.sin(this.chapterElapsed * 2.4 + npc.phase) * 0.015;
+          const breath =
+            npc.spec.id === 'arena_big_ba' && this.bigBaKnockedOut
+              ? 1
+              : 1 + Math.sin(this.chapterElapsed * 2.4 + npc.phase) * 0.015;
           npc.sprite.scale.set(dir * baseScale, baseScale * breath);
         }
       }
@@ -1397,10 +1532,9 @@ export class SceneryRoadStage extends StageBase {
       }
     }
 
-    // 0. Viewport-culled seamless chapter panoramas (hepan -> zulin -> zhulin2)
+    // 0. Viewport-culled seamless chapter panoramas (11-panel Act 1 sequence)
     if (this.chapterSegmentsActive) {
-      const maxCamX = Math.max(0, this.chapterTotalWorldWidth - this.logicalWidth);
-      const cameraLeftX = Math.max(0, Math.min(maxCamX, tu * this.chapterScrollPxPerTU));
+      const { cameraLeftX } = this.resolveChapterCamera(tu);
       for (const panel of this.chapterPanels) {
         const screenX = panel.worldLeftX - cameraLeftX;
         if (screenX + panel.width > -140 && screenX < this.logicalWidth + 140) {

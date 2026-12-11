@@ -10,14 +10,16 @@ export type StageMode =
   | 'landmark_interior'
   | 'airport_cutscene'
   | 'overworld_transition'
-  | 'siguniang_cg';
+  | 'siguniang_cg'
+  | 'video_cutscene';
 
 export type SkillId =
   | 'bronze_starlight'
   | 'cute_fortune'
   | 'spicy_flight_proto'
   | 'chili_thruster'
-  | 'wind_glide';
+  | 'wind_glide'
+  | 'mini_fireball';
 
 export interface BilingualText {
   zh: string;
@@ -53,6 +55,8 @@ export interface ChapterNpcSpec {
   minTU?: number;
   maxTU?: number;
   walkSpeedTU?: number;
+  panelIndex?: number;
+  panelFrac?: number;
 }
 
 export interface StoryAct {
@@ -78,6 +82,12 @@ export interface StoryBeatLine {
   speaker: BilingualText;
   text: BilingualText;
   durationSec?: number;
+  popup?: {
+    text: string;
+    shakePx?: number;
+    color?: string;
+  };
+  goggleExpr?: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
 export interface StoryBeatEvent {
@@ -259,6 +269,7 @@ export interface MapRouteData {
   ambientNpcs: AmbientNpcSpec[];
   landmarks: LandmarkDefinition[];
   assets?: MapRouteAssets;
+  chapterSegments?: ChapterSegmentSpec[];
 }
 
 export interface MapPack {
@@ -447,6 +458,8 @@ export interface JourneyTelemetrySnapshot {
   currentActNumber: number;
   currentActTitle: string;
   unlockedSkills: SkillId[];
+  miniFireballReadyToday: boolean;
+  goggleUnlocked: boolean;
   storyLanguage: 'zh' | 'en';
   monitors: MonitorInfo[];
   activeMonitorIndex: number;
@@ -489,4 +502,5 @@ export type PopoverCommand =
   | { type: 'story_jump_tu'; tu: number }
   | { type: 'story_replay_beat'; eventId: string }
   | { type: 'story_trigger_head_drop_egg' }
-  | { type: 'toggle_immersive_fullscreen'; enabled: boolean };
+  | { type: 'toggle_immersive_fullscreen'; enabled: boolean }
+  | { type: 'cast_mini_fireball' };

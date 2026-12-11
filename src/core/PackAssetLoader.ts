@@ -7,6 +7,12 @@ const bundledPackImages = import.meta.glob<string>('../../packs/**/*.{png,webp,j
   import: 'default',
 });
 
+const bundledPackVideos = import.meta.glob<string>('../../packs/**/*.mp4', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 /**
  * Loads optional PNG / WebP / JPG textures and sprite sheets from `packs/maps/<id>/`
  * and `packs/mounts/<id>/`. Missing files return `null` silently without triggering
@@ -43,6 +49,18 @@ export class PackAssetLoader {
     }
     matches.sort();
     return matches;
+  }
+
+  public static resolvePackVideoUrl(
+    kind: 'maps' | 'mounts',
+    packId: string,
+    relativePath?: string
+  ): string | null {
+    if (!relativePath) return null;
+    const cleanRel = relativePath.trim().replace(/^\.\//, '');
+    if (!cleanRel) return null;
+    const globKey = `../../packs/${kind}/${packId}/${cleanRel}`;
+    return bundledPackVideos[globKey] ?? null;
   }
 
   public static async loadTransientTexture(

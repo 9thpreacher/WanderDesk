@@ -196,7 +196,7 @@ export class JourneyDirector {
    * Note: During `landmark_interior` or `airport_cutscene`, typing keeps accumulating
    * safely in `propulsion.pendingTU` and is NOT consumed here.
    */
-  public updateRoad(dtSec: number, mountSpeedBonus: number): number {
+  public updateRoad(dtSec: number, mountSpeedBonus: number, cameraSpeedComp = 1.0): number {
     if (this.stageMode !== 'road') {
       return 0;
     }
@@ -237,7 +237,11 @@ export class JourneyDirector {
       deltaTU = want;
       this.replayRemainingTU = Math.max(0, this.replayRemainingTU - deltaTU);
     } else {
-      deltaTU = this.propulsion.consumeBuffer(dtSec, mountSpeedBonus, maxAllowedAdvanceTU);
+      const safeComp = Math.max(0.1, cameraSpeedComp);
+      const rawMaxAllowed =
+        typeof maxAllowedAdvanceTU === 'number' ? maxAllowedAdvanceTU / safeComp : undefined;
+      const consumedTU = this.propulsion.consumeBuffer(dtSec, mountSpeedBonus, rawMaxAllowed);
+      deltaTU = consumedTU * safeComp;
     }
 
     if (deltaTU > 0) {

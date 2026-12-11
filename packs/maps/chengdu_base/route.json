@@ -18,6 +18,85 @@
     "skyNight": "layers/sky_night.png",
     "midScenery": "layers/mid.png"
   },
+  "chapterSegments": [
+    {
+      "id": "act1_hepan",
+      "label": { "zh": "鸭子河畔", "en": "Yazi Riverbank" },
+      "asset": "chapters/act1/hepan.jpeg",
+      "startTU": 0,
+      "endTU": 800
+    },
+    {
+      "id": "act1_zulin",
+      "label": { "zh": "幽深竹林", "en": "Bamboo Trail" },
+      "asset": "chapters/act1/zulin.jpeg",
+      "startTU": 800,
+      "endTU": 1450
+    },
+    {
+      "id": "act1_zhulin2",
+      "label": { "zh": "竹林变奏", "en": "Bamboo Trail II" },
+      "asset": "chapters/act1/zhulin2.jpeg",
+      "startTU": 1450,
+      "endTU": 2000
+    },
+    {
+      "id": "act1_zulin3",
+      "label": { "zh": "幽深竹林·远山段", "en": "Bamboo Trail III" },
+      "asset": "chapters/act1/zulin3.jpeg",
+      "startTU": 2000,
+      "endTU": 2450
+    },
+    {
+      "id": "act1_zulinchu",
+      "label": { "zh": "竹林出口·纵目遗迹", "en": "Ruins Gate" },
+      "asset": "chapters/act1/zulinchu.jpeg",
+      "startTU": 2450,
+      "endTU": 3200
+    },
+    {
+      "id": "act1_chuzulin2",
+      "label": { "zh": "出林石阶·市集前哨", "en": "Outpost Trail" },
+      "asset": "chapters/act1/chuzulin2.jpeg",
+      "startTU": 3200,
+      "endTU": 4100
+    },
+    {
+      "id": "act1_jishi",
+      "label": { "zh": "古蜀青铜市集", "en": "Bronze Market" },
+      "asset": "chapters/act1/jishi.jpeg",
+      "startTU": 4100,
+      "endTU": 6100
+    },
+    {
+      "id": "act1_jishi_to_arena",
+      "label": { "zh": "演武场前道", "en": "Road to the Arena" },
+      "asset": "chapters/act1/jishi_to_arena.jpeg",
+      "startTU": 6100,
+      "endTU": 6950
+    },
+    {
+      "id": "act1_yanwuchang",
+      "label": { "zh": "古蜀演武场", "en": "Martial Arena" },
+      "asset": "chapters/act1/yanwuchang.jpeg",
+      "startTU": 6950,
+      "endTU": 9200
+    },
+    {
+      "id": "act1_arena_to_shenshu",
+      "label": { "zh": "神树幽径", "en": "Path to the Sacred Tree" },
+      "asset": "chapters/act1/arena_to_shenshu.jpeg",
+      "startTU": 12000,
+      "endTU": 13100
+    },
+    {
+      "id": "act1_shenshu",
+      "label": { "zh": "通天青铜神树", "en": "Sacred Bronze Tree" },
+      "asset": "chapters/act1/shenshu.jpeg",
+      "startTU": 13100,
+      "endTU": 15000
+    }
+  ],
   "ambientNpcs": [
     {
       "id": "teahouse_uncle",
@@ -48,7 +127,7 @@
     {
       "id": "heming_teahouse",
       "name": "人民公园鹤鸣茶社",
-      "triggerTU": 2000,
+      "triggerTU": 38000,
       "gateStyle": "bamboo_pavilion",
       "interiorTheme": "courtyard_teahouse",
       "interiorPalette": {

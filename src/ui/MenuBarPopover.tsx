@@ -15,6 +15,7 @@ const SKILL_LABELS: Record<SkillId, { zh: string; en: string }> = {
   spicy_flight_proto: { zh: '🔥 吃辣能飞', en: '🔥 Spicy Flight' },
   chili_thruster: { zh: '🌶️ 辣椒推进器', en: '🌶️ Chili Thruster' },
   wind_glide: { zh: '🍃 顺势御风诀', en: '🍃 Wind Glide' },
+  mini_fireball: { zh: '🔥 迷你火球术', en: '🔥 Mini Fireball' },
 };
 
 interface MenuBarPopoverProps {
@@ -40,13 +41,14 @@ const WEATHER_DEBUG_OPTIONS: Array<{ key: WeatherCondition; zh: string; en: stri
 
 const ACT1_SEGMENT_JUMPS: Array<{ tu: number; zh: string; en: string }> = [
   { tu: 0, zh: '0 TU 开场', en: '0 TU Intro' },
-  { tu: 83, zh: '河畔→竹1', en: 'Seam 1' },
-  { tu: 362, zh: '竹1→竹2', en: 'Seam 2' },
-  { tu: 640, zh: '竹2→竹3', en: 'Seam 3' },
-  { tu: 919, zh: '竹3→出口', en: 'Seam 4' },
-  { tu: 1198, zh: '出口→出林2', en: 'Seam 5' },
-  { tu: 1476, zh: '出林2→市集', en: 'Seam 6' },
-  { tu: 1560, zh: '市集', en: 'Market' },
+  { tu: 1250, zh: '竹林', en: 'Bamboo' },
+  { tu: 2550, zh: '掉头', en: 'Clunk' },
+  { tu: 3450, zh: '瞪眼', en: 'Goggle' },
+  { tu: 4800, zh: '集市', en: 'Market' },
+  { tu: 7150, zh: '演武场', en: 'Arena' },
+  { tu: 9450, zh: '回集市', en: 'Backtrack' },
+  { tu: 13350, zh: '神树', en: 'Tree' },
+  { tu: 14850, zh: '终章', en: 'End' },
 ];
 
 const TIME_PREVIEW_OPTIONS: Array<{ key: TimeOfDayPreview; zh: string; en: string }> = [
@@ -601,6 +603,17 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
                 onClick={() => onCommand({ type: 'story_preview_easter_egg' })}
               >
                 {isEn ? '🏔 Golden Peak' : '🏔 日照金山彩蛋'}
+              </button>
+              <button
+                type="button"
+                className={`pj-pixel-btn pj-pixel-btn-xs ${
+                  telemetry?.miniFireballReadyToday ? 'pj-pixel-btn-primary' : ''
+                }`}
+                onClick={() => onCommand({ type: 'cast_mini_fireball' })}
+              >
+                {isEn
+                  ? `🔥 Fireball (${telemetry?.miniFireballReadyToday ? 'Ready' : 'Used'})`
+                  : `🔥 火球术 (${telemetry?.miniFireballReadyToday ? '可用' : '冷却中'})`}
               </button>
             </div>
             <div className="pj-weather-debug-row">
