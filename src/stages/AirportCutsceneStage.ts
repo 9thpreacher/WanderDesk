@@ -76,6 +76,12 @@ export class AirportCutsceneStage extends StageBase {
     this.onEnter();
   }
 
+  public cancel(): void {
+    this.active = false;
+    this.onComplete = null;
+    this.onExit();
+  }
+
   private drawFlightSky(): void {
     this.skyLayer.clear();
     const topY = Math.round(this.groundY - 360);

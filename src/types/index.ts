@@ -19,7 +19,8 @@ export type SkillId =
   | 'spicy_flight_proto'
   | 'chili_thruster'
   | 'wind_glide'
-  | 'mini_fireball';
+  | 'mini_fireball'
+  | 'head_toss';
 
 export interface BilingualText {
   zh: string;
@@ -78,6 +79,22 @@ export interface StoryAct {
   };
 }
 
+export type TravelerVisualVariant = 'bare' | 'twig' | 'exhausted' | 'mask';
+
+export type StoryVisualAction =
+  | { type: 'set_traveler_variant'; variant: TravelerVisualVariant }
+  | { type: 'show_prop'; asset: string; label?: BilingualText; durationSec?: number }
+  | { type: 'show_cg'; asset: string; fallbackTitle?: BilingualText; fadeSec?: number }
+  | { type: 'hide_cg'; fadeSec?: number }
+  | { type: 'set_tree_lit'; lit: boolean; litAsset?: string; fadeSec?: number }
+  | { type: 'play_frames'; dir: string; fps?: number; onlyIfRealFrames?: boolean }
+  | { type: 'set_broom_gag_frame'; frame: 1 | 2 | 3 | null }
+  | { type: 'set_back_view'; active: boolean }
+  | { type: 'twig_spark_fizzle' }
+  | { type: 'bamboo_guide_firefly'; durationSec?: number }
+  | { type: 'vanishing_passerby'; phase: 'appear' | 'vanish' }
+  | { type: 'head_toss_stinger'; phase: 'lean_in' | 'throw' | 'reset' };
+
 export interface StoryBeatLine {
   speaker: BilingualText;
   text: BilingualText;
@@ -88,6 +105,7 @@ export interface StoryBeatLine {
     color?: string;
   };
   goggleExpr?: 0 | 1 | 2 | 3 | 4 | 5;
+  actions?: StoryVisualAction[];
 }
 
 export interface StoryBeatEvent {
@@ -99,6 +117,24 @@ export interface StoryBeatEvent {
   title?: BilingualText;
   bubble: BilingualText;
   lines?: StoryBeatLine[];
+  actions?: StoryVisualAction[];
+  videoFrames?: {
+    dir: string;
+    fps?: number;
+    onlyIfRealFrames?: boolean;
+    introTitle?: BilingualText;
+    introSub?: BilingualText;
+    outroTitle?: BilingualText;
+    outroSub?: BilingualText;
+    slowMoWindows?: Array<{
+      startFrame: number;
+      endFrame: number;
+      speed: number;
+      zoom?: number;
+      popupFrame?: number;
+      popupText?: string;
+    }>;
+  };
   unlockSkill?: {
     id: SkillId;
     name: BilingualText;
@@ -296,6 +332,10 @@ export interface MountSpriteAnimSpec {
 export interface MountAssets {
   spriteSheet?: string;
   rainSpriteSheet?: string;
+  twigSpriteSheet?: string;
+  exhaustedSpriteSheet?: string;
+  maskSpriteSheet?: string;
+  variantFrameWidth?: number;
   frameWidth?: number;
   frameHeight?: number;
   rainFrameWidth?: number;
@@ -459,7 +499,11 @@ export interface JourneyTelemetrySnapshot {
   currentActTitle: string;
   unlockedSkills: SkillId[];
   miniFireballReadyToday: boolean;
+  headTossReady?: boolean;
   goggleUnlocked: boolean;
+  act1Completed?: boolean;
+  autoWalkActive?: boolean;
+  autoWalkSpeed?: 1 | 3;
   storyLanguage: 'zh' | 'en';
   monitors: MonitorInfo[];
   activeMonitorIndex: number;
@@ -503,4 +547,9 @@ export type PopoverCommand =
   | { type: 'story_replay_beat'; eventId: string }
   | { type: 'story_trigger_head_drop_egg' }
   | { type: 'toggle_immersive_fullscreen'; enabled: boolean }
-  | { type: 'cast_mini_fireball' };
+  | { type: 'cast_mini_fireball' }
+  | { type: 'cast_head_toss' }
+  | { type: 'open_roadmap_postcard' }
+  | { type: 'start_initial_prologue' }
+  | { type: 'story_toggle_auto_walk'; enabled: boolean; fromStart?: boolean }
+  | { type: 'story_set_auto_walk_speed'; speed: 1 | 3 };

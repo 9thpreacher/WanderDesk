@@ -126,25 +126,37 @@ export class PropulsionScaler {
       this.cruiseHoldRemainingSec = Math.max(0, this.cruiseHoldRemainingSec - dtSec);
     }
 
-    const wantsCruise = this.pendingTU > 0.0005 || this.cruiseHoldRemainingSec > 0;
-    if (wantsCruise) {
+    const hasBuffer = this.pendingTU > 0.0005;
+    if (hasBuffer) {
       // Smooth ramp-up (~0.18s)
       this.velocityFactor = Math.min(1, this.velocityFactor + dtSec * 5.5);
+    } else if (this.cruiseHoldRemainingSec > 0) {
+      // Gentle ease-out coasting glide when typing pauses so strides never twitch or moonwalk
+      this.velocityFactor = Math.max(0, this.velocityFactor - dtSec * 1.45);
     } else {
-      // Smooth deceleration (~0.35s) once buffer is empty and 1.8s hold expires
+      // Smooth deceleration (~0.35s) once buffer is empty and hold expires
       this.velocityFactor = Math.max(0, this.velocityFactor - dtSec * 2.8);
     }
 
-    if (this.pendingTU <= 0.0001) {
-      return 0;
-    }
-
     const preset = this.cfg.pacePresets[this.pacePreset] ?? this.cfg.pacePresets.standard;
-    // Steady brisk walk speed (+80% faster than original 6.8 TU/s)
+    // Steady 2x brisk walk speed (24.4 / 27.0 TU/s, paired with kType = 2.0 & walk.fps = 8.2)
     const steadySpeed = Math.min(
       this.cfg.maxWalkSpeedTU,
-      this.pendingTU > 120 ? 13.5 : 12.2
+      this.pendingTU > 120 ? 27.0 : 24.4
     );
+
+    if (this.pendingTU <= 0.0001) {
+      if (this.velocityFactor <= 0.05) {
+        return 0;
+      }
+      let coast =
+        steadySpeed * preset.speedMultiplier * mountSpeedBonus * this.velocityFactor * 0.42 * dtSec;
+      if (typeof maxAllowedAdvanceTU === 'number') {
+        coast = Math.min(coast, Math.max(0, maxAllowedAdvanceTU));
+      }
+      return coast;
+    }
+
     const stepThisFrame =
       steadySpeed * preset.speedMultiplier * mountSpeedBonus * Math.max(0.25, this.velocityFactor) * dtSec;
 
@@ -158,11 +170,11 @@ export class PropulsionScaler {
   }
 
   /**
-   * Returns true while `pendingTU > 0`, within the 1.8s cruise hold window,
-   * or still smoothly decelerating to a stop.
+   * Returns true while `pendingTU > 0` or still smoothly coasting/decelerating to a stop.
+   * Always stays in lockstep with real world advance so the character never walks in place.
    */
   public isCruising(): boolean {
-    return this.pendingTU > 0.0005 || this.cruiseHoldRemainingSec > 0 || this.velocityFactor > 0.04;
+    return this.pendingTU > 0.0005 || this.velocityFactor > 0.05;
   }
 
   public getCruiseVelocityFactor(): number {
@@ -172,6 +184,20 @@ export class PropulsionScaler {
   public clearCruiseHold(): void {
     this.cruiseHoldRemainingSec = 0;
     this.velocityFactor = 0;
+  }
+
+  public clearPendingBuffer(): void {
+    this.pendingTU = 0;
+    this.clearCruiseHold();
+  }
+
+  /**
+   * Feeds smooth forward TU for QA auto-walk playback without altering daily word/step counters.
+   */
+  public injectAutoWalkTU(deltaTU: number): void {
+    if (deltaTU <= 0) return;
+    this.pendingTU += deltaTU;
+    this.cruiseHoldRemainingSec = this.cruiseHoldDurationSec;
   }
 
   public setPacePreset(preset: PacePresetKey): void {

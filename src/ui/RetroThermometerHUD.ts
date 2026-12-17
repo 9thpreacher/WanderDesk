@@ -41,10 +41,15 @@ export class RetroThermometerHUD {
   private hovered = false;
   private visibleState = true;
   private lockedState = false;
+  private fireballUnlocked = false;
   private fireballReady = true;
+  private headTossUnlocked = false;
+  private headTossReady = false;
 
   private readonly hudWidth = 148;
+  private readonly hudHeightCompact = 140;
   private readonly hudHeight = 194;
+  private readonly hudHeightWithHeadToss = 242;
   private readonly marginRight = 28;
   private readonly marginTop = 36;
 
@@ -95,11 +100,21 @@ export class RetroThermometerHUD {
     };
   }
 
+  private getEffectiveHudHeight(): number {
+    if (this.fireballUnlocked && this.headTossUnlocked) {
+      return this.hudHeightWithHeadToss;
+    }
+    if (this.fireballUnlocked || this.headTossUnlocked) {
+      return this.hudHeight;
+    }
+    return this.hudHeightCompact;
+  }
+
   private clampPosition(x: number, y: number): { x: number; y: number } {
     const minX = 12;
     const minY = 12;
     const maxX = Math.max(minX, this.logicalWidth - this.hudWidth - 12);
-    const maxY = Math.max(minY, this.logicalHeight - this.hudHeight - 12);
+    const maxY = Math.max(minY, this.logicalHeight - this.getEffectiveHudHeight() - 12);
     return {
       x: Math.round(Math.max(minX, Math.min(maxX, x))),
       y: Math.round(Math.max(minY, Math.min(maxY, y))),
@@ -216,16 +231,48 @@ export class RetroThermometerHUD {
   }
 
   public setMiniFireballReady(ready: boolean): void {
-    if (this.fireballReady !== ready) {
+    this.setMiniFireballState(this.fireballUnlocked, ready);
+  }
+
+  public setMiniFireballState(unlocked: boolean, ready: boolean): boolean {
+    const unlockChanged = this.fireballUnlocked !== unlocked;
+    if (unlockChanged || this.fireballReady !== ready) {
+      this.fireballUnlocked = unlocked;
       this.fireballReady = ready;
+      const clamped = this.clampPosition(this.container.x, this.container.y);
+      this.container.x = clamped.x;
+      this.container.y = clamped.y;
       this.redraw();
     }
+    return unlockChanged;
+  }
+
+  public setHeadTossState(unlocked: boolean, ready: boolean): boolean {
+    const unlockChanged = this.headTossUnlocked !== unlocked;
+    if (unlockChanged || this.headTossReady !== ready) {
+      this.headTossUnlocked = unlocked;
+      this.headTossReady = ready;
+      const clamped = this.clampPosition(this.container.x, this.container.y);
+      this.container.x = clamped.x;
+      this.container.y = clamped.y;
+      this.redraw();
+    }
+    return unlockChanged;
   }
 
   public hitTestFireball(lx: number, ly: number): boolean {
-    if (!this.visibleState) return false;
+    if (!this.visibleState || !this.fireballUnlocked) return false;
     const cx = this.container.x + 88;
     const cy = this.container.y + 160;
+    const dx = lx - cx;
+    const dy = ly - cy;
+    return dx * dx + dy * dy <= 24 * 24;
+  }
+
+  public hitTestHeadToss(lx: number, ly: number): boolean {
+    if (!this.visibleState || !this.headTossUnlocked) return false;
+    const cx = this.container.x + 88;
+    const cy = this.container.y + (this.fireballUnlocked ? 208 : 160);
     const dx = lx - cx;
     const dy = ly - cy;
     return dx * dx + dy * dy <= 24 * 24;
@@ -237,7 +284,7 @@ export class RetroThermometerHUD {
       x: this.container.x,
       y: this.container.y,
       width: this.hudWidth,
-      height: this.hudHeight,
+      height: this.getEffectiveHudHeight(),
     };
   }
 
@@ -303,28 +350,65 @@ export class RetroThermometerHUD {
     // Crisp anti-aliased temperature readout
     this.tempText.text = `${Math.round(temp)}°`;
 
-    // Clickable daily Mini Fireball Flame HUD badge below temperature readout
-    const fx = 88;
-    const fy = 160;
-    this.iconGfx.circle(fx, fy, 20).fill({
-      color: this.fireballReady ? 0xff7b2e : 0x262e3d,
-      alpha: this.fireballReady ? 0.25 : 0.72,
-    });
-    this.iconGfx.circle(fx, fy, 16).fill(0x3a2c27);
-    this.iconGfx.circle(fx, fy, 13.5).fill(this.fireballReady ? 0xf26b3a : 0x454f5e);
-    // Stylized flame inner silhouette
-    this.iconGfx
-      .moveTo(fx, fy - 9)
-      .quadraticCurveTo(fx + 7, fy - 2, fx + 5, fy + 5)
-      .quadraticCurveTo(fx, fy + 9, fx - 5, fy + 5)
-      .quadraticCurveTo(fx - 7, fy - 2, fx, fy - 9)
-      .closePath()
-      .fill(this.fireballReady ? 0xffe482 : 0x7b8699);
-    // Ready charge dot ("1" ready / "0" used)
-    this.iconGfx.circle(fx + 11, fy - 11, 5.5).fill(0x281e1c);
-    this.iconGfx
-      .circle(fx + 11, fy - 11, 3.8)
-      .fill(this.fireballReady ? 0x7ef29d : 0x6c7587);
+    // Clickable Mini Fireball Flame HUD badge (shown once unlocked at T1.1b / 600 TU)
+    if (this.fireballUnlocked) {
+      const fx = 88;
+      const fy = 160;
+      this.iconGfx.circle(fx, fy, 20).fill({
+        color: this.fireballReady ? 0xff7b2e : 0x262e3d,
+        alpha: this.fireballReady ? 0.25 : 0.72,
+      });
+      this.iconGfx.circle(fx, fy, 16).fill(0x3a2c27);
+      this.iconGfx.circle(fx, fy, 13.5).fill(this.fireballReady ? 0xf26b3a : 0x454f5e);
+      // Stylized flame inner silhouette
+      this.iconGfx
+        .moveTo(fx, fy - 9)
+        .quadraticCurveTo(fx + 7, fy - 2, fx + 5, fy + 5)
+        .quadraticCurveTo(fx, fy + 9, fx - 5, fy + 5)
+        .quadraticCurveTo(fx - 7, fy - 2, fx, fy - 9)
+        .closePath()
+        .fill(this.fireballReady ? 0xffe482 : 0x7b8699);
+      // Ready charge dot ("1" ready / "0" used)
+      this.iconGfx.circle(fx + 11, fy - 11, 5.5).fill(0x281e1c);
+      this.iconGfx
+        .circle(fx + 11, fy - 11, 3.8)
+        .fill(this.fireballReady ? 0x7ef29d : 0x6c7587);
+    }
+
+    // Clickable Head-Toss Art (丢头术) bronze mask HUD skill badge below Mini Fireball
+    if (this.headTossUnlocked) {
+      const hx = 88;
+      const hy = this.fireballUnlocked ? 208 : 160;
+      this.iconGfx.circle(hx, hy, 20).fill({
+        color: this.headTossReady ? 0x6de3c6 : 0x262e3d,
+        alpha: this.headTossReady ? 0.25 : 0.72,
+      });
+      this.iconGfx.circle(hx, hy, 16).fill(0x3a2c27);
+      this.iconGfx.circle(hx, hy, 13.5).fill(this.headTossReady ? 0x3f8c7d : 0x454f5e);
+      // Stylized chibi Sanxingdui bronze mask silhouette (big ears + protruding golden eyes + toss arc)
+      const maskFill = this.headTossReady ? 0x8ef0d8 : 0x7b8699;
+      const eyeFill = this.headTossReady ? 0xffe482 : 0x9aa4b2;
+      // Wing ears
+      this.iconGfx.roundRect(hx - 11, hy - 3, 4, 6, 1.5).fill(maskFill);
+      this.iconGfx.roundRect(hx + 7, hy - 3, 4, 6, 1.5).fill(maskFill);
+      // Bronze face block
+      this.iconGfx.roundRect(hx - 7.5, hy - 7, 15, 13.5, 3).fill(maskFill);
+      // Protruding eye-stalks
+      this.iconGfx.circle(hx - 3.5, hy - 1.5, 2.3).fill(0x263834);
+      this.iconGfx.circle(hx + 3.5, hy - 1.5, 2.3).fill(0x263834);
+      this.iconGfx.circle(hx - 3.5, hy - 1.5, 1.3).fill(eyeFill);
+      this.iconGfx.circle(hx + 3.5, hy - 1.5, 1.3).fill(eyeFill);
+      // Cheeky grin line
+      this.iconGfx
+        .moveTo(hx - 3.5, hy + 3.5)
+        .lineTo(hx + 3.5, hy + 3.5)
+        .stroke({ color: 0x263834, width: 1.4, cap: 'round' });
+      // Ready charge dot
+      this.iconGfx.circle(hx + 11, hy - 11, 5.5).fill(0x281e1c);
+      this.iconGfx
+        .circle(hx + 11, hy - 11, 3.8)
+        .fill(this.headTossReady ? 0x7ef29d : 0x6c7587);
+    }
 
     if (this.hovered) {
       this.redrawTooltip();

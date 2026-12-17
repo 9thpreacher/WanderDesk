@@ -150,26 +150,58 @@ pub fn start_global_input_monitor(app: AppHandle) {
             macos_tap::run_event_tap(app, tap_filter);
         });
     }
+
+    #[cfg(target_os = "windows")]
+    {
+        let hook_filter = Arc::clone(&filter);
+        std::thread::spawn(move || {
+            windows_hook::run_keyboard_hook(app, hook_filter);
+        });
+    }
 }
 
 #[cfg(target_os = "macos")]
 mod macos_tap {
     use super::{emit_typing_delta, AntiPasteFilter};
+    use core_foundation::base::TCFType;
+    use core_foundation::mach_port::CFMachPortRef;
     use core_foundation::runloop::{kCFRunLoopCommonModes, CFRunLoop};
     use core_graphics::event::{
         CGEventFlags, CGEventTap, CGEventTapLocation, CGEventTapOptions, CGEventTapPlacement,
         CGEventType,
     };
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Mutex};
     use tauri::AppHandle;
 
+    extern "C" {
+        fn CGEventTapEnable(tap: CFMachPortRef, enable: bool);
+    }
+
     pub fn run_event_tap(app: AppHandle, filter: Arc<Mutex<AntiPasteFilter>>) {
+        let tap_port_ptr = Arc::new(AtomicUsize::new(0));
+        let tap_port_for_cb = Arc::clone(&tap_port_ptr);
+
         let tap_result = CGEventTap::new(
             CGEventTapLocation::HID,
             CGEventTapPlacement::HeadInsertEventTap,
             CGEventTapOptions::ListenOnly,
             vec![CGEventType::KeyDown],
             move |_proxy, event_type, event| {
+                // Automatically re-enable event tap if macOS disables it after sleep/wake or timeout
+                if matches!(
+                    event_type,
+                    CGEventType::TapDisabledByTimeout | CGEventType::TapDisabledByUserInput
+                ) {
+                    let raw = tap_port_for_cb.load(Ordering::Acquire);
+                    if raw != 0 {
+                        unsafe {
+                            CGEventTapEnable(raw as CFMachPortRef, true);
+                        }
+                    }
+                    return None;
+                }
+
                 if !matches!(event_type, CGEventType::KeyDown) {
                     return None;
                 }
@@ -198,6 +230,10 @@ mod macos_tap {
 
         match tap_result {
             Ok(tap) => unsafe {
+                tap_port_ptr.store(
+                    tap.mach_port.as_concrete_TypeRef() as usize,
+                    Ordering::Release,
+                );
                 let loop_source = match tap.mach_port.create_runloop_source(0) {
                     Ok(src) => src,
                     Err(_) => return,
@@ -212,6 +248,82 @@ mod macos_tap {
                     "[input_monitor] Accessibility permission not granted; global typing tap inactive (use System Settings > Privacy & Security > Accessibility)."
                 );
             }
+        }
+    }
+}
+
+#[cfg(target_os = "windows")]
+mod windows_hook {
+    use super::{emit_typing_delta, AntiPasteFilter};
+    use std::ptr::null_mut;
+    use std::sync::{Arc, Mutex, OnceLock};
+    use tauri::AppHandle;
+    use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{
+        GetAsyncKeyState, VK_CONTROL, VK_LWIN, VK_RWIN,
+    };
+    use windows_sys::Win32::UI::WindowsAndMessaging::{
+        CallNextHookEx, DispatchMessageW, GetMessageW, SetWindowsHookExW, TranslateMessage,
+        UnhookWindowsHookEx, HC_ACTION, MSG, WH_KEYBOARD_LL, WM_KEYDOWN, WM_SYSKEYDOWN,
+    };
+
+    struct WinHookContext {
+        app: AppHandle,
+        filter: Arc<Mutex<AntiPasteFilter>>,
+    }
+
+    static WIN_HOOK_CTX: OnceLock<WinHookContext> = OnceLock::new();
+
+    unsafe extern "system" fn low_level_keyboard_proc(
+        code: i32,
+        wparam: WPARAM,
+        lparam: LPARAM,
+    ) -> LRESULT {
+        if code == HC_ACTION as i32
+            && (wparam == WM_KEYDOWN as WPARAM || wparam == WM_SYSKEYDOWN as WPARAM)
+        {
+            if let Some(ctx) = WIN_HOOK_CTX.get() {
+                // Only inspect modifier state to ignore Ctrl/Win shortcuts (e.g., Ctrl+V paste).
+                // Never inspect, log, or store typed character keys.
+                let ctrl_down = GetAsyncKeyState(VK_CONTROL as i32) < 0;
+                let win_down = GetAsyncKeyState(VK_LWIN as i32) < 0
+                    || GetAsyncKeyState(VK_RWIN as i32) < 0;
+                let is_paste_or_shortcut = ctrl_down || win_down;
+
+                let emitted = {
+                    if let Ok(mut guard) = ctx.filter.lock() {
+                        guard.record_keystroke(is_paste_or_shortcut)
+                    } else {
+                        None
+                    }
+                };
+                if let Some(delta) = emitted {
+                    emit_typing_delta(&ctx.app, delta);
+                }
+            }
+        }
+        CallNextHookEx(null_mut(), code, wparam, lparam)
+    }
+
+    pub fn run_keyboard_hook(app: AppHandle, filter: Arc<Mutex<AntiPasteFilter>>) {
+        let _ = WIN_HOOK_CTX.set(WinHookContext { app, filter });
+        unsafe {
+            let hook = SetWindowsHookExW(
+                WH_KEYBOARD_LL,
+                Some(low_level_keyboard_proc),
+                null_mut(),
+                0,
+            );
+            if hook.is_null() {
+                eprintln!("[input_monitor] Failed to install Windows low-level keyboard hook.");
+                return;
+            }
+            let mut msg: MSG = std::mem::zeroed();
+            while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+                TranslateMessage(&msg);
+                DispatchMessageW(&msg);
+            }
+            UnhookWindowsHookEx(hook);
         }
     }
 }

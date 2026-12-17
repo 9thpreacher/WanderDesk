@@ -146,6 +146,16 @@ export class LandmarkInteriorStage extends StageBase {
     this.onEnter();
   }
 
+  public cancel(): void {
+    this.loadToken++;
+    this.active = false;
+    this.onComplete = null;
+    this.landmark = null;
+    this.traveler = null;
+    this.bubbleContainer.visible = false;
+    this.onExit();
+  }
+
   private spotScreenX(rawX: number): number {
     return rawX * 3 + Math.max(0, Math.floor((this.logicalWidth - 1920) / 2));
   }

@@ -11,13 +11,13 @@
   },
   "propulsion": {
     "charsPerWord": 4.5,
-    "kType": 1.0,
+    "kType": 2.0,
     "dailyWordSoftCap": 2000,
     "wordSoftCapMultiplier": 0.45,
     "kStep": 0.1,
     "dailyStepSoftCap": 8000,
     "stepSoftCapMultiplier": 0.25,
-    "maxWalkSpeedTU": 14.0,
+    "maxWalkSpeedTU": 28.0,
     "pacePresets": {
       "leisure": {
         "label": "悠闲漫步",

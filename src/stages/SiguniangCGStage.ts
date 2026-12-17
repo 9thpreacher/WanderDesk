@@ -135,6 +135,13 @@ export class SiguniangCGStage extends StageBase {
     this.onEnter();
   }
 
+  public cancel(): void {
+    this.active = false;
+    this.onComplete = null;
+    this.stampContainer.visible = false;
+    this.onExit();
+  }
+
   public update(dtSec: number): void {
     if (!this.active) return;
 

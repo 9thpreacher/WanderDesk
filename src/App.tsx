@@ -1,7 +1,10 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { TauriBridge } from '@/bridge/TauriBridge';
+import { ONBOARDING_SEEN_KEY } from '@/config/release';
 import { EngineApp } from '@/core/EngineApp';
+import { Act1CompletionModal } from '@/ui/Act1CompletionModal';
 import { MenuBarPopover } from '@/ui/MenuBarPopover';
+import { OnboardingModal } from '@/ui/OnboardingModal';
 import { TravelerBubble } from '@/ui/TravelerBubble';
 import type {
   JourneyTelemetrySnapshot,
@@ -60,6 +63,15 @@ const DesktopCanvasView: React.FC = () => {
   const [bubble, setBubble] = useState<TravelerBubbleState>(INITIAL_BUBBLE);
   const [telemetry, setTelemetry] = useState<JourneyTelemetrySnapshot | null>(null);
   const [devPopoverOpen, setDevPopoverOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(ONBOARDING_SEEN_KEY) !== '1';
+    } catch {
+      return false;
+    }
+  });
+  const [roadmapModalOpen, setRoadmapModalOpen] = useState(false);
+  const [roadmapAct1Completed, setRoadmapAct1Completed] = useState(false);
   const [cutsceneVideo, setCutsceneVideo] = useState<{
     active: boolean;
     src: string | null;
@@ -77,6 +89,10 @@ const DesktopCanvasView: React.FC = () => {
       onCutsceneVideoChange: (state) => {
         setVideoLoadFailed(false);
         setCutsceneVideo(state);
+      },
+      onRoadmapPostcardChange: (open, completed) => {
+        setRoadmapAct1Completed(completed);
+        setRoadmapModalOpen(open);
       },
     });
     engineRef.current = engine;
@@ -105,6 +121,9 @@ const DesktopCanvasView: React.FC = () => {
   }, []);
 
   const handleDirectCommand = useCallback((cmd: PopoverCommand) => {
+    if (cmd.type === 'open_roadmap_postcard') {
+      setDevPopoverOpen(false);
+    }
     engineRef.current?.handlePopoverCommand(cmd);
   }, []);
 
@@ -120,6 +139,27 @@ const DesktopCanvasView: React.FC = () => {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [telemetry?.immersiveFullscreen]);
+
+  useEffect(() => {
+    if (!TauriBridge.isTauri()) return;
+    const modalActive = onboardingOpen || roadmapModalOpen;
+    void TauriBridge.setPointerDragActive(modalActive);
+    return () => {
+      if (modalActive) {
+        void TauriBridge.setPointerDragActive(false);
+      }
+    };
+  }, [onboardingOpen, roadmapModalOpen]);
+
+  const handleCompleteOnboarding = useCallback(() => {
+    try {
+      localStorage.setItem(ONBOARDING_SEEN_KEY, '1');
+    } catch {
+      // Ignore storage errors
+    }
+    setOnboardingOpen(false);
+    engineRef.current?.handlePopoverCommand({ type: 'start_initial_prologue' });
+  }, []);
 
   useEffect(() => {
     if (!cutsceneVideo?.active) return;
@@ -206,6 +246,25 @@ const DesktopCanvasView: React.FC = () => {
         state={bubble}
         onToggleRest={() => engineRef.current?.toggleRestInteraction()}
         onClose={() => engineRef.current?.dismissTravelerBubble()}
+      />
+
+      <OnboardingModal
+        visible={onboardingOpen}
+        language={telemetry?.storyLanguage ?? 'zh'}
+        onChangeLanguage={(lang) => handleDirectCommand({ type: 'story_set_language', lang })}
+        onStart={handleCompleteOnboarding}
+      />
+
+      <Act1CompletionModal
+        visible={roadmapModalOpen && !onboardingOpen}
+        language={telemetry?.storyLanguage ?? 'zh'}
+        act1Completed={roadmapAct1Completed || Boolean(telemetry?.act1Completed)}
+        unlockedSkills={telemetry?.unlockedSkills ?? []}
+        onClose={() => setRoadmapModalOpen(false)}
+        onReplayChapter1={() => {
+          setRoadmapModalOpen(false);
+          handleDirectCommand({ type: 'story_reset_prologue' });
+        }}
       />
 
       {/* Browser preview helper for opening the MenuBarPopover outside macOS System Tray */}

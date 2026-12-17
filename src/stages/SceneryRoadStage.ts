@@ -101,6 +101,9 @@ export class SceneryRoadStage extends StageBase {
   private lastChapterNpcs: ChapterNpcSpec[] | null = null;
   private forcedStarryNight = false;
   private bigBaKnockedOut = false;
+  private bigBaScorched = false;
+  private bigBaScorchedTex: Texture | null = null;
+  private bigBaScorchedLoading = false;
   private chapterLoadToken = 0;
   private chapterElapsed = 0;
 
@@ -236,6 +239,21 @@ export class SceneryRoadStage extends StageBase {
 
   public setBigBaKnockedOut(ko: boolean): void {
     this.bigBaKnockedOut = ko;
+  }
+
+  public setBigBaScorched(scorched: boolean): void {
+    this.bigBaScorched = scorched;
+    if (scorched && !this.bigBaScorchedTex && !this.bigBaScorchedLoading) {
+      this.bigBaScorchedLoading = true;
+      void PackAssetLoader.loadPackTexture(
+        'maps',
+        this.mapPack.manifest.id,
+        'npcs/arena_big_ba_scorched.png'
+      ).then((tex) => {
+        this.bigBaScorchedLoading = false;
+        this.bigBaScorchedTex = tex;
+      });
+    }
   }
 
   private getChapterStops(maxCamX: number): Array<[number, number]> {
@@ -1017,7 +1035,7 @@ export class SceneryRoadStage extends StageBase {
 
     rt.elapsed += dtSec;
     const t = rt.elapsed;
-    const travX = this.travelerScreenX;
+    const travX = rt.traveler.container.x;
     const groundY = this.groundY;
     const scaleMult = this.fullscreenMode ? 1.48 : 1.0;
     const charDisplayH = Math.round(166 * scaleMult);
@@ -1035,10 +1053,10 @@ export class SceneryRoadStage extends StageBase {
       rt.phaseIndex = 2;
       rt.traveler.setIdleActionIndex(4);
       rt.onBubble(
-        isEn ? "Juni: Oh no! You don't have a face?!" : '朱妮：天哪！你没有脸的吗？！',
+        isEn ? 'Juni: Oh no! Do you not have a face?!' : '朱妮：天哪！你没有脸的吗？！',
         2.6
       );
-    } else if (t >= 6.2 && t < 7.8 && rt.phaseIndex < 3) {
+    } else if (t >= 7.0 && t < 7.8 && rt.phaseIndex < 3) {
       rt.phaseIndex = 3;
       rt.onBubble(
         isEn
@@ -1053,8 +1071,8 @@ export class SceneryRoadStage extends StageBase {
       rt.traveler.setIdleActionIndex(null);
       rt.onBubble(
         isEn
-          ? 'Juni: I think I just got an apology gift... because his head fell off?'
-          : '朱妮：我刚才是不是收到了一份赔礼……因为他的脑袋掉地上了？',
+          ? 'Villager: ✶⌇◎! (A gift! Please, take it!)'
+          : '青铜路人：✶⌇◎！（赔礼！请收下！）',
         3.4
       );
     }
@@ -1429,11 +1447,20 @@ export class SceneryRoadStage extends StageBase {
           npc.sprite.texture = npc.frames[idx];
           npc.sprite.scale.set(dir * baseScale, baseScale);
         } else {
+          const activeTex =
+            npc.spec.id === 'arena_big_ba' && this.bigBaScorched && this.bigBaScorchedTex
+              ? this.bigBaScorchedTex
+              : npc.frames[0];
+          if (npc.sprite.texture !== activeTex) {
+            npc.sprite.texture = activeTex;
+          }
+          const texScale =
+            (targetH / Math.max(1, activeTex.height)) * (npc.spec.depthScale ?? 1.0);
           const breath =
             npc.spec.id === 'arena_big_ba' && this.bigBaKnockedOut
               ? 1
               : 1 + Math.sin(this.chapterElapsed * 2.4 + npc.phase) * 0.015;
-          npc.sprite.scale.set(dir * baseScale, baseScale * breath);
+          npc.sprite.scale.set(dir * texScale, texScale * breath);
         }
       }
 

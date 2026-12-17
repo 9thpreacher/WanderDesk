@@ -13,6 +13,12 @@ const bundledPackVideos = import.meta.glob<string>('../../packs/**/*.mp4', {
   import: 'default',
 });
 
+const bundledWorkspaceFrames = import.meta.glob<string>('../../assets/**/*.{png,webp,jpg,jpeg}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+});
+
 /**
  * Loads optional PNG / WebP / JPG textures and sprite sheets from `packs/maps/<id>/`
  * and `packs/mounts/<id>/`. Missing files return `null` silently without triggering
@@ -49,6 +55,28 @@ export class PackAssetLoader {
     }
     matches.sort();
     return matches;
+  }
+
+  public static listWorkspaceFrameUrls(dirPrefix: string): string[] {
+    const cleanDir = dirPrefix.trim().replace(/^\.\//, '').replace(/\/+$/, '');
+    if (!cleanDir) return [];
+    const fullPrefix = `../../${cleanDir}/`;
+    const entries = Object.entries(bundledWorkspaceFrames)
+      .filter(([key]) => key.startsWith(fullPrefix))
+      .sort(([a], [b]) => a.localeCompare(b));
+    return entries.map(([, url]) => url);
+  }
+
+  public static async loadTransientUrlTexture(url: string): Promise<Texture | null> {
+    if (!url) return null;
+    try {
+      const img = await this.loadImage(url);
+      const texture = Texture.from(img);
+      texture.source.scaleMode = 'linear';
+      return texture;
+    } catch {
+      return null;
+    }
   }
 
   public static resolvePackVideoUrl(

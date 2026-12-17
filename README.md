@@ -1,4 +1,4 @@
-# Pixel Journey Desktop
+# WanderDesk
 
 桌面背景级高清像素漫游应用（macOS），基于 **Tauri v2 (Rust) + TypeScript + PixiJS v8** 构建。
 

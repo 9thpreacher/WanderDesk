@@ -1,6 +1,7 @@
 import { Application, Container, Graphics, Text, TextStyle, TextureStyle } from 'pixi.js';
 import balanceJson from '@config/balance.json';
 import { TauriBridge } from '@/bridge/TauriBridge';
+import { ACT1_COMPLETED_KEY, ONBOARDING_SEEN_KEY, RELEASE_CONFIG } from '@/config/release';
 import { AssetPackRegistry } from '@/core/AssetPackRegistry';
 import { JourneyDirector } from '@/core/JourneyDirector';
 import { PackAssetLoader } from '@/core/PackAssetLoader';
@@ -15,6 +16,7 @@ import { OverworldMapStage } from '@/stages/OverworldMapStage';
 import { PrologueStage } from '@/stages/PrologueStage';
 import { SceneryRoadStage } from '@/stages/SceneryRoadStage';
 import { SiguniangCGStage } from '@/stages/SiguniangCGStage';
+import { StoryActionLayer } from '@/stages/StoryActionLayer';
 import { RetroThermometerHUD } from '@/ui/RetroThermometerHUD';
 import type {
   BalanceConfig,
@@ -25,7 +27,9 @@ import type {
   StoryAct,
   StoryBeatEvent,
   StoryHistoryEntry,
+  StoryVisualAction,
   TravelerBubbleState,
+  TravelerVisualVariant,
   WeatherCondition,
   WeatherSnapshot,
 } from '@/types';
@@ -36,6 +40,31 @@ const ROADSIDE_NPC_DIALOGUE_IDS = new Set([
   'sxd_t4_3_standing_statue',
   'sxd_t4_4_half_gold_mask',
   'sxd_t4_5_jade_cong',
+]);
+
+/**
+ * Only key interactive / choreographed story beats pause walking.
+ * Casual remarks (e.g. T1.1 riverbank, T1.2 bamboo, T1.5 market entry, T2.1, T2.3, T2.4, T4.1, T5.1)
+ * play smoothly as walk-and-talk bubbles while the user keeps typing.
+ */
+const STOP_FOR_DIALOGUE_IDS = new Set([
+  'sxd_t1_1_crash',
+  'sxd_t1_2c_vanishing_passerby',
+  'sxd_t1_3_clunk',
+  'sxd_t1_4_goggle',
+  'sxd_t2_2_mask_stall',
+  'sxd_t2_4_arena_hook',
+  'sxd_t3_2_meet_big_ba',
+  'sxd_t3_5_collapse_prize',
+  'sxd_t4_2_buy_mask',
+  'sxd_t4_3_standing_statue',
+  'sxd_t4_4_half_gold_mask',
+  'sxd_t4_5_jade_cong',
+  'sxd_t5_2_mask_on',
+  'sxd_t5_3_legend_vision',
+  'sxd_t5_4_bloodline',
+  'sxd_t5_5_awakening',
+  'sxd_t5_6_head_toss_stinger',
 ]);
 
 const IDLE_THEATER_CAPTIONS: Array<{ zh: string; en: string }> = [
@@ -52,8 +81,8 @@ const IDLE_THEATER_CAPTIONS: Array<{ zh: string; en: string }> = [
     en: 'Bling~ Quietly practicing a starlight transformation spell!',
   },
   {
-    zh: '扫帚变板凳！坐在路边歇歇脚～',
-    en: 'Broom-to-bench! Resting my feet by the roadside~',
+    zh: '用最后一点小魔法变张小凳子歇会儿～',
+    en: 'Using a tiny spark of magic for a roadside stool~',
   },
   {
     zh: '呜呜呜，飞行扫帚断了，怎么办？',
@@ -111,6 +140,7 @@ export interface EngineAppCallbacks {
   onCutsceneVideoChange?: (
     state: { active: boolean; src: string | null; fallbackText: string } | null
   ) => void;
+  onRoadmapPostcardChange?: (open: boolean, act1Completed: boolean) => void;
 }
 
 /**
@@ -139,6 +169,7 @@ export class EngineApp {
   private prologueStage!: PrologueStage;
   private overworldStage!: OverworldMapStage;
   private siguniangCGStage!: SiguniangCGStage;
+  private storyActionLayer!: StoryActionLayer;
   private weatherEnv!: WeatherEnvironment;
   private thermometerHud!: RetroThermometerHUD;
 
@@ -152,18 +183,29 @@ export class EngineApp {
   private monitors: MonitorInfo[] = [];
   private activeMonitorIndex = 0;
   private immersiveFullscreen = true;
+  private autoWalkAct1 = false;
+  private autoWalkSpeed: 1 | 3 = 1;
   private storyHistory: StoryHistoryEntry[] = [];
   private dialogueQueue: Array<{
+    eventId: string;
+    blocking: boolean;
     text: string;
     durationSec: number;
     popup?: { text: string; shakePx?: number; color?: string };
     goggleExpr?: 0 | 1 | 2 | 3 | 4 | 5;
+    actions?: StoryVisualAction[];
     triggerFireballKo?: boolean;
   }> = [];
   private dialogueHoldTimerSec = 0;
   private activeDialogueEventId: string | null = null;
+  private activeDialogueBlocksMovement = false;
   private travelerRoadOffsetY = 0;
   private pendingZone1OutroCutscene = false;
+  private pendingArenaVideoEvent: StoryBeatEvent | null = null;
+  private pendingAct2AfterStinger = false;
+  private pendingChainedStoryIds: string[] = [];
+  private isSingleBeatReplay = false;
+  private act1Completed = false;
   private readonly comicPopupLayer = new Container();
   private comicPopups: Array<{
     container: Container;
@@ -280,6 +322,7 @@ export class EngineApp {
       this.logicalHeight,
       this.groundY
     );
+    this.storyActionLayer = new StoryActionLayer(this.logicalWidth, this.logicalHeight);
 
     this.storyDirector = new StoryDirector(defaultMap.manifest.id, {
       onStartPrologue: (payload) => {
@@ -288,6 +331,7 @@ export class EngineApp {
         this.director.setStageMode('prologue');
         const firstAct = this.storyDirector.getCurrentAct();
         this.applyChapterActConfig(firstAct);
+        this.syncAct1VisualStateForTU(1, 0);
         this.roadStage.onEnter();
         this.weatherEnv.setOutdoorVisible(false);
         void TauriBridge.appendStoryHistory({
@@ -313,7 +357,7 @@ export class EngineApp {
           onComplete: () => {
             this.weatherEnv.setOutdoorVisible(true);
             this.traveler.container.visible = true;
-            this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+            this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
             this.traveler.setFacing(1);
             this.director.setStageMode('road');
             this.emitTelemetry(true);
@@ -322,6 +366,12 @@ export class EngineApp {
       },
       onActChanged: (fromAct, toAct, showOverworld) => {
         this.applyChapterActConfig(toAct);
+        const liveTu = this.director?.getCurrentTU() ?? toAct.startTU;
+        const syncTu =
+          fromAct?.act === toAct.act
+            ? Math.max(toAct.startTU, Math.min(toAct.endTU, liveTu))
+            : toAct.startTU;
+        this.syncAct1VisualStateForTU(toAct.act, syncTu);
         const story = this.storyDirector.getStory();
         if (showOverworld && fromAct && story?.overworldMap) {
           this.propulsion.clearCruiseHold();
@@ -337,7 +387,7 @@ export class EngineApp {
             toAct.title[this.storyDirector.getLanguage()],
             () => {
               this.traveler.container.visible = true;
-              this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+              this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
               this.weatherEnv.setOutdoorVisible(true);
               this.roadStage.onEnter();
               this.director.setStageMode('road');
@@ -350,7 +400,28 @@ export class EngineApp {
       onStoryBeatTriggered: (event, localizedBubble) => {
         this.recordStoryBeatHistory(event);
         this.resetAndSuppressIdleTheater();
-        if (event.effect !== 'noodle_collapse') {
+        this.executeVisualActions(event.actions);
+        const hasRealArenaVideo =
+          event.effect === 'mini_fireball_ko' &&
+          Boolean(event.videoFrames) &&
+          PackAssetLoader.listWorkspaceFrameUrls(event.videoFrames!.dir).length >= 2;
+        const isDeferredVideoBeat =
+          hasRealArenaVideo ||
+          event.effect === 'zone1_outro_cutscene' ||
+          event.effect === 'head_toss_stinger';
+        if (event.videoFrames && !isDeferredVideoBeat) {
+          const lang = this.storyDirector.getLanguage();
+          this.storyActionLayer.tryStartFrameSequence({
+            dir: event.videoFrames.dir,
+            fps: event.videoFrames.fps ?? 12,
+            onlyIfRealFrames: event.videoFrames.onlyIfRealFrames ?? true,
+            introTitle: event.videoFrames.introTitle?.[lang],
+            introSub: event.videoFrames.introSub?.[lang],
+            outroTitle: event.videoFrames.outroTitle?.[lang],
+            outroSub: event.videoFrames.outroSub?.[lang],
+          });
+        }
+        if (event.effect !== 'noodle_collapse' && event.id !== 'sxd_t4_1_walk_back') {
           this.traveler.setExhaustedNoodleMode(false);
         }
         if (event.effect === 'spicy_fly_cutscene') {
@@ -364,6 +435,9 @@ export class EngineApp {
               this.traveler.showStoryBubble(text, durationSec);
             },
             () => {
+              if (event.lines && event.lines.length > 0) {
+                this.enqueueDialogueLines(event);
+              }
               this.emitTelemetry(true);
             },
             this.storyDirector.getLanguage(),
@@ -376,21 +450,56 @@ export class EngineApp {
           this.storyDirector.unlockGoggle();
           this.traveler.setGoggleVisible(true);
           this.traveler.setGoggleExpression(1, 3.0);
-          const scaleMult = this.immersiveFullscreen ? 1.48 : 1.0;
-          this.showComicPopup(
-            'BOING!',
-            this.traveler.container.x - 42 * scaleMult,
-            this.groundY - 175 * scaleMult,
-            0xffd24c
-          );
+          // BOING! popup & shake are driven by story.json Line 0 popup so it never doubles up.
           this.enqueueDialogueLines(event);
         } else if (event.effect === 'mini_fireball_ko') {
-          this.enqueueDialogueLines(event);
+          if (!this.isSingleBeatReplay && event.id === 'sxd_t3_2_meet_big_ba') {
+            // Chain T3.5 aftermath & cowrie reward immediately in place after the duel video + L3
+            // so Juni doesn't walk 280 TU away from Big Ba before receiving the prize.
+            this.pendingChainedStoryIds = ['sxd_t3_5_collapse_prize'];
+          }
+          if (hasRealArenaVideo) {
+            this.pendingArenaVideoEvent = event;
+            const preLines = event.id === 'sxd_t3_2_meet_big_ba' ? 3 : 2;
+            // Play pre-battle challenge lines first, then 入战场 -> 20s battle video -> 出战场 -> aftermath lines
+            this.enqueueDialogueLines(event, 0, preLines, false);
+          } else {
+            this.enqueueDialogueLines(event);
+          }
         } else if (event.effect === 'noodle_collapse') {
+          this.roadStage.setBigBaKnockedOut(false);
+          this.roadStage.setBigBaScorched(true);
           this.traveler.setExhaustedNoodleMode(true);
           this.enqueueDialogueLines(event);
         } else if (event.effect === 'zone1_outro_cutscene') {
           this.pendingZone1OutroCutscene = true;
+          this.enqueueDialogueLines(event);
+        } else if (event.id === 'sxd_t5_2_mask_on') {
+          if (!this.isSingleBeatReplay) {
+            // Seamlessly chain Sacred Tree visions (T5.3 -> T5.4) and Awakening (T5.5 -> Outro)
+            // right on the spot so Juni doesn't walk wildly in front of the Sacred Tree.
+            this.pendingChainedStoryIds = [
+              'sxd_t5_3_legend_vision',
+              'sxd_t5_4_bloodline',
+              'sxd_t5_5_awakening',
+            ];
+          }
+          this.enqueueDialogueLines(event);
+        } else if (event.effect === 'head_toss_stinger') {
+          const lang = this.storyDirector.getLanguage();
+          this.storyActionLayer.setTreeLit(
+            true,
+            this.director.getActiveMap().manifest.id,
+            'chapters/act1/shenshu.jpeg',
+            0.25
+          );
+          this.traveler.setVisualVariant('twig');
+          this.traveler.setBackView(false);
+          this.traveler.setGoggleVisible(true);
+          this.storyActionLayer.showStingerBanner(
+            lang === 'en' ? '✦ ACT I · POST-CREDITS STINGER' : '✦ 第一章 · 幕后小剧场',
+            22
+          );
           this.enqueueDialogueLines(event);
         } else if (event.lines && event.lines.length > 0) {
           this.enqueueDialogueLines(event);
@@ -399,13 +508,21 @@ export class EngineApp {
         }
       },
       onSkillUnlocked: () => {
+        if (
+          this.thermometerHud.setHeadTossState(
+            this.storyDirector.hasSkill('head_toss'),
+            this.storyDirector.isHeadTossReady()
+          )
+        ) {
+          this.syncHitRegions(true);
+        }
         this.emitTelemetry(true);
       },
       onTriggerFinaleCG: (caption, durationSec) => {
         const story = this.storyDirector.getStory();
         if (!story?.finaleCG) return;
+        this.cancelAllOverlayStages();
         this.propulsion.clearCruiseHold();
-        this.dismissTravelerBubble();
         this.roadStage.onExit();
         this.weatherEnv.setOutdoorVisible(false);
         this.traveler.container.visible = false;
@@ -418,7 +535,7 @@ export class EngineApp {
           false,
           () => {
             this.traveler.container.visible = true;
-            this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+            this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
             this.weatherEnv.setOutdoorVisible(true);
             this.roadStage.onEnter();
             this.director.setStageMode('road');
@@ -429,8 +546,8 @@ export class EngineApp {
       onTriggerEasterEgg: (_title, caption, durationSec) => {
         const story = this.storyDirector.getStory();
         if (!story?.easterEgg.cg) return;
+        this.cancelAllOverlayStages();
         this.propulsion.clearCruiseHold();
-        this.dismissTravelerBubble();
         this.roadStage.onExit();
         this.weatherEnv.setOutdoorVisible(false);
         this.traveler.container.visible = false;
@@ -443,7 +560,7 @@ export class EngineApp {
           true,
           () => {
             this.traveler.container.visible = true;
-            this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+            this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
             this.weatherEnv.setOutdoorVisible(true);
             this.roadStage.onEnter();
             this.director.setStageMode('road');
@@ -475,7 +592,7 @@ export class EngineApp {
           );
         },
         onExitLandmark: () => {
-          this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+          this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
           this.traveler.setFacing(1);
           this.weatherEnv.setOutdoorVisible(true);
           this.roadStage.onEnter();
@@ -498,7 +615,7 @@ export class EngineApp {
         onArriveNewCity: (newMap) => {
           this.roadStage.loadMap(newMap);
           this.traveler.container.visible = true;
-          this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+          this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
           this.traveler.setFacing(1);
           this.weatherEnv.setOutdoorVisible(true);
           this.roadStage.onEnter();
@@ -514,29 +631,55 @@ export class EngineApp {
       }
     );
 
-    // Layer order: Stages -> Traveler -> Weather Particles -> Overlays -> Thermometer HUD
+    // Layer order: Stages -> ActionBackdrop -> Traveler -> Weather Particles -> Overlays -> Thermometer HUD
     this.app.stage.addChild(this.roadStage.container);
+    this.app.stage.addChild(this.storyActionLayer.backdropContainer);
     this.app.stage.addChild(this.interiorStage.container);
     this.app.stage.addChild(this.airportStage.container);
     this.app.stage.addChild(this.prologueStage.container);
     this.app.stage.addChild(this.traveler.container);
     this.app.stage.addChild(this.roadStage.frontNpcLayer);
     this.app.stage.addChild(this.weatherEnv.container);
+    this.app.stage.addChild(this.storyActionLayer.overlayContainer);
     this.app.stage.addChild(this.comicPopupLayer);
     this.app.stage.addChild(this.overworldStage.container);
     this.app.stage.addChild(this.siguniangCGStage.container);
     this.app.stage.addChild(this.prologueStage.cinematicLayer);
     this.app.stage.addChild(this.thermometerHud.container);
 
-    this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+    this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
     this.roadStage.onEnter();
 
     const initialAct = this.storyDirector.getCurrentAct();
     this.applyChapterActConfig(initialAct);
 
+    try {
+      this.act1Completed = localStorage.getItem(ACT1_COMPLETED_KEY) === '1';
+    } catch {
+      this.act1Completed = false;
+    }
+    const initActNum = this.storyDirector.getCurrentAct()?.act ?? 1;
+    const initTU = this.director.getCurrentTU();
+    this.thermometerHud.setMiniFireballState(
+      initActNum >= 2 || initTU >= 600 || this.storyDirector.hasSkill('mini_fireball'),
+      this.storyDirector.isMiniFireballReadyToday()
+    );
+    this.thermometerHud.setHeadTossState(
+      this.storyDirector.hasSkill('head_toss'),
+      this.storyDirector.isHeadTossReady()
+    );
+
     this.handleResize();
     this.applyFullscreenMode(true);
-    this.storyDirector.maybeTriggerInitialPrologue();
+    let onboardingDone = true;
+    try {
+      onboardingDone = localStorage.getItem(ONBOARDING_SEEN_KEY) === '1';
+    } catch {
+      onboardingDone = true;
+    }
+    if (onboardingDone) {
+      this.storyDirector.maybeTriggerInitialPrologue();
+    }
     window.addEventListener('resize', this.handleResize);
     window.addEventListener('pointermove', this.handleWindowPointerMove);
     window.addEventListener('pointerup', this.handleWindowPointerUp);
@@ -686,89 +829,144 @@ export class EngineApp {
         );
         break;
       case 'story_reset_prologue':
-        this.callbacks.onCutsceneVideoChange?.(null);
-        this.travelerRoadOffsetY = 0;
-        this.traveler.setRoadDepthScale(1.0);
+        this.autoWalkAct1 = false;
         this.startOpeningPrologue();
         break;
+      case 'story_set_auto_walk_speed':
+        this.autoWalkSpeed = cmd.speed === 3 ? 3 : 1;
+        break;
+      case 'story_toggle_auto_walk': {
+        if (!cmd.enabled) {
+          this.autoWalkAct1 = false;
+          this.propulsion.clearPendingBuffer();
+          break;
+        }
+        if (cmd.fromStart) {
+          this.startOpeningPrologue();
+          this.autoWalkAct1 = true;
+          break;
+        }
+        const curAct = this.storyDirector.getCurrentAct()?.act ?? 1;
+        const curMode = this.director.getStageMode();
+        const curTU = this.director.getCurrentTU();
+        if (
+          curAct !== 1 ||
+          curTU >= 14950 ||
+          (curMode !== 'road' && curMode !== 'prologue')
+        ) {
+          this.cancelAllOverlayStages();
+          this.propulsion.clearPendingBuffer();
+          this.director.setStageMode('road');
+          this.weatherEnv.setOutdoorVisible(true);
+          this.roadStage.onEnter();
+          this.traveler.container.visible = true;
+          this.travelerRoadOffsetY = 0;
+          this.traveler.setRoadDepthScale(1.0);
+          this.traveler.setHoverMode(false);
+          this.traveler.setExhaustedNoodleMode(false);
+          this.traveler.setGoggleVisible(false);
+          this.traveler.setFacing(1);
+          this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
+          this.visualCruiseOffsetTU = 0;
+          this.director.setCurrentTU(0);
+          this.storyDirector.jumpToTU(0);
+          this.syncAct1VisualStateForTU(1, 0);
+        }
+        this.travelerRestingByUser = false;
+        this.autoWalkAct1 = true;
+        break;
+      }
       case 'story_jump_act': {
-        this.callbacks.onCutsceneVideoChange?.(null);
-        this.prologueStage.cancel();
+        if (cmd.actNumber !== 1) {
+          this.autoWalkAct1 = false;
+        }
+        this.cancelAllOverlayStages();
         this.director.setStageMode('road');
         this.weatherEnv.setOutdoorVisible(true);
+        this.roadStage.onEnter();
         this.traveler.container.visible = true;
         this.travelerRoadOffsetY = 0;
         this.traveler.setRoadDepthScale(1.0);
-        this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
-        this.roadStage.cancelHeadDropEgg();
-        this.clearDialogueQueue();
+        this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
         this.visualCruiseOffsetTU = 0;
-        const jumped = this.storyDirector.jumpToAct(cmd.actNumber, true);
+        const prevActNumber = this.storyDirector.getCurrentAct()?.act ?? 1;
+        const jumped = this.storyDirector.jumpToAct(
+          cmd.actNumber,
+          prevActNumber !== cmd.actNumber
+        );
         if (jumped) {
           this.director.setCurrentTU(jumped.startTU);
+          this.syncAct1VisualStateForTU(jumped.act, jumped.startTU);
+          if (jumped.act === 1) {
+            this.traveler.setHoverMode(false);
+            this.traveler.setGoggleVisible(false);
+          }
+          if (this.director.getStageMode() === 'road') {
+            this.roadStage.onEnter();
+          }
         }
         break;
       }
       case 'story_jump_tu': {
-        this.callbacks.onCutsceneVideoChange?.(null);
         if (cmd.tu === 0) {
-          this.travelerRoadOffsetY = 0;
-          this.traveler.setRoadDepthScale(1.0);
           this.startOpeningPrologue();
           break;
         }
-        this.prologueStage.cancel();
+        this.cancelAllOverlayStages();
         this.director.setStageMode('road');
         this.weatherEnv.setOutdoorVisible(true);
+        this.roadStage.onEnter();
         this.traveler.container.visible = true;
         this.travelerRoadOffsetY = 0;
         this.traveler.setRoadDepthScale(1.0);
-        this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
-        this.roadStage.cancelHeadDropEgg();
-        this.clearDialogueQueue();
+        this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
         this.visualCruiseOffsetTU = 0;
         this.director.setCurrentTU(cmd.tu);
-        this.storyDirector.jumpToTU(cmd.tu);
+        const jumpedAct = this.storyDirector.jumpToTU(cmd.tu);
+        this.syncAct1VisualStateForTU(jumpedAct?.act ?? 1, cmd.tu);
         break;
       }
       case 'story_replay_beat': {
-        this.callbacks.onCutsceneVideoChange?.(null);
         if (cmd.eventId === 'act1_prologue_intro') {
-          this.travelerRoadOffsetY = 0;
-          this.traveler.setRoadDepthScale(1.0);
           this.startOpeningPrologue();
           break;
         }
-        this.prologueStage.cancel();
+        this.cancelAllOverlayStages();
         this.director.setStageMode('road');
         this.weatherEnv.setOutdoorVisible(true);
+        this.roadStage.onEnter();
         this.traveler.container.visible = true;
         this.travelerRoadOffsetY = 0;
         this.traveler.setRoadDepthScale(1.0);
-        this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
-        this.roadStage.cancelHeadDropEgg();
-        this.clearDialogueQueue();
+        this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
         this.visualCruiseOffsetTU = 0;
-        const ev = this.storyDirector.replayEventById(cmd.eventId);
-        if (ev) {
-          this.director.setCurrentTU(Math.max(0, ev.triggerTU - 20));
+        const previewEv = this.storyDirector.getEventById(cmd.eventId);
+        if (previewEv) {
+          const targetTu = Math.max(0, previewEv.triggerTU - 20);
+          this.director.setCurrentTU(targetTu);
+          this.syncAct1VisualStateForTU(previewEv.act, targetTu);
+        }
+        this.isSingleBeatReplay = true;
+        try {
+          this.storyDirector.replayEventById(cmd.eventId);
+        } finally {
+          this.isSingleBeatReplay = false;
         }
         break;
       }
       case 'story_trigger_head_drop_egg': {
-        this.callbacks.onCutsceneVideoChange?.(null);
-        this.prologueStage.cancel();
+        this.cancelAllOverlayStages();
         this.director.setStageMode('road');
         this.weatherEnv.setOutdoorVisible(true);
+        this.roadStage.onEnter();
         this.traveler.container.visible = true;
         this.travelerRoadOffsetY = 0;
         this.traveler.setRoadDepthScale(1.0);
-        this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
-        this.roadStage.cancelHeadDropEgg();
-        this.clearDialogueQueue();
+        this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
         this.visualCruiseOffsetTU = 0;
         this.director.setCurrentTU(2550);
         this.storyDirector.jumpToTU(2550);
+        this.syncAct1VisualStateForTU(1, 2550);
         this.storyDirector.replayEventById('sxd_t1_3_clunk');
         break;
       }
@@ -778,28 +976,77 @@ export class EngineApp {
         if (!this.storyDirector.consumeMiniFireballToday()) {
           this.traveler.showStoryBubble(
             lang === 'en'
-              ? "Today's Mini Fireball is recharging—try again tomorrow!"
-              : '今日迷你火球术已释放，明天才能再次使用！',
-            3.0
+              ? 'Mini Fireball recharging (ready in 2s)~'
+              : '迷你火球术冷却中（2秒后可再次发射）～',
+            1.8
           );
           break;
         }
         this.thermometerHud.setMiniFireballReady(false);
         const scaleMult = this.immersiveFullscreen ? 1.48 : 1.0;
-        this.traveler.castMiniFireball(() => {
-          this.showComicPopup(
-            'THOOM!',
-            this.traveler.container.x + 225 * scaleMult,
-            this.groundY - 120 * scaleMult,
-            0xff9e4a
-          );
-          this.triggerScreenShake(7, 0.4);
-          if (this.storyDirector.isGoggleUnlocked()) {
-            this.traveler.setGoggleExpression(1, 2.2);
-          }
-        });
+        this.traveler.castMiniFireball(
+          () => {
+            this.showComicPopup(
+              'THOOM!',
+              this.traveler.container.x + 225 * scaleMult,
+              this.groundY - 120 * scaleMult,
+              0xff9e4a
+            );
+            this.triggerScreenShake(7, 0.4);
+            if (this.storyDirector.isGoggleUnlocked()) {
+              this.traveler.setGoggleExpression(1, 2.2);
+            }
+          },
+          false
+        );
         break;
       }
+      case 'cast_head_toss': {
+        const lang = this.storyDirector.getLanguage();
+        if (this.director.getStageMode() !== 'road') break;
+        if (!this.storyDirector.hasSkill('head_toss')) break;
+        if (!this.storyDirector.consumeHeadToss()) {
+          this.traveler.showStoryBubble(
+            lang === 'en'
+              ? 'Goggle is still chasing his head (ready in 3s)~'
+              : '瞪眼还在捡脑袋中（3秒后可再次释放）～',
+            1.8
+          );
+          break;
+        }
+        this.thermometerHud.setHeadTossState(true, false);
+        // Ensure Goggle is visible so the toss animation plays smoothly
+        this.storyDirector.unlockGoggle();
+        this.traveler.setGoggleVisible(true);
+        const scaleMult = this.immersiveFullscreen ? 1.48 : 1.0;
+        this.showComicPopup(
+          'POP!',
+          this.traveler.container.x + 12 * scaleMult,
+          this.groundY - 165 * scaleMult,
+          0xffd86b
+        );
+        this.traveler.setHeadTossPhase(
+          'throw',
+          () => {
+            this.showComicPopup(
+              lang === 'en' ? 'YEET!' : '咻——！',
+              this.traveler.container.x + 190 * scaleMult,
+              this.groundY - 210 * scaleMult,
+              0x92f0d5
+            );
+            this.triggerScreenShake(6, 0.35);
+          },
+          true
+        );
+        break;
+      }
+      case 'open_roadmap_postcard':
+        void TauriBridge.hideTrayPopover();
+        this.callbacks.onRoadmapPostcardChange?.(true, this.act1Completed);
+        break;
+      case 'start_initial_prologue':
+        this.storyDirector.maybeTriggerInitialPrologue();
+        break;
       case 'story_trigger_spicy_fly':
         this.storyDirector.triggerSpicyFlyManual();
         break;
@@ -896,13 +1143,41 @@ export class EngineApp {
     this.syncHitRegions(true);
   }
 
-  private startOpeningPrologue(): void {
+  private cancelAllOverlayStages(): void {
+    this.callbacks.onCutsceneVideoChange?.(null);
+    this.prologueStage.cancel();
+    this.overworldStage.cancel();
+    this.siguniangCGStage.cancel();
+    this.interiorStage.cancel();
+    this.airportStage.cancel();
+    this.storyActionLayer.reset();
     this.roadStage.cancelHeadDropEgg();
     this.clearDialogueQueue();
+    this.dismissTravelerBubble();
+    this.resetAndSuppressIdleTheater();
+  }
+
+  private startOpeningPrologue(): void {
+    this.cancelAllOverlayStages();
+    if (this.director.getIsReplaying()) {
+      this.director.stopDailyReplay();
+    }
+    this.propulsion.clearPendingBuffer();
+    this.travelerRoadOffsetY = 0;
+    this.traveler.setRoadDepthScale(1.0);
+    this.traveler.setHoverMode(false);
+    this.traveler.setExhaustedNoodleMode(false);
+    this.traveler.setGoggleVisible(false);
+    this.traveler.setFacing(1);
+    this.traveler.setSkillVisuals(false, false);
+    this.traveler.setBroomGagFrame(null);
+    this.traveler.setBackView(false);
+    this.traveler.setHeadTossPhase('reset');
     this.visualCruiseOffsetTU = 0;
     this.director.setCurrentTU(0);
     this.storyDirector.loadStoryForMap(this.director.getActiveMap().manifest.id);
     this.storyDirector.resetPrologue();
+    this.thermometerHud.setMiniFireballReady(this.storyDirector.isMiniFireballReadyToday());
   }
 
   private applyFullscreenMode(enabled: boolean): void {
@@ -917,7 +1192,7 @@ export class EngineApp {
       this.prologueStage.isInRiverbankPhase()
     ) {
       this.traveler.setPosition(
-        this.roadStage.getTravelerScreenX(),
+        this.getEffectiveTravelerScreenX(),
         Math.round(this.groundY + this.travelerRoadOffsetY)
       );
     }
@@ -976,6 +1251,11 @@ export class EngineApp {
     }
 
     this.groundY = this.roadStage.updateLogicalSize(this.logicalWidth, this.logicalHeight);
+    this.storyActionLayer.updateLogicalSize(
+      this.logicalWidth,
+      this.logicalHeight,
+      this.immersiveFullscreen
+    );
     this.traveler.setViewportBounds(this.logicalWidth, this.logicalHeight);
     this.prologueStage.updateLogicalSize(this.logicalWidth, this.logicalHeight, this.groundY);
     if (
@@ -983,7 +1263,7 @@ export class EngineApp {
       this.prologueStage.isInRiverbankPhase()
     ) {
       this.traveler.setPosition(
-        this.roadStage.getTravelerScreenX(),
+        this.getEffectiveTravelerScreenX(),
         Math.round(this.groundY + this.travelerRoadOffsetY)
       );
     }
@@ -1027,7 +1307,10 @@ export class EngineApp {
     this.thermometerHud.setHovered(overThermo);
 
     if (this.canvasEl) {
-      if (this.thermometerHud.hitTestFireball(pt.x, pt.y)) {
+      if (
+        this.thermometerHud.hitTestFireball(pt.x, pt.y) ||
+        this.thermometerHud.hitTestHeadToss(pt.x, pt.y)
+      ) {
         this.canvasEl.style.cursor = 'pointer';
       } else if (overThermo && !this.thermometerHud.isLocked()) {
         this.canvasEl.style.cursor = 'grab';
@@ -1046,6 +1329,10 @@ export class EngineApp {
     const pt = this.screenToLogical(evt.clientX, evt.clientY);
     if (this.thermometerHud.hitTestFireball(pt.x, pt.y)) {
       this.handlePopoverCommand({ type: 'cast_mini_fireball' });
+      return;
+    }
+    if (this.thermometerHud.hitTestHeadToss(pt.x, pt.y)) {
+      this.handlePopoverCommand({ type: 'cast_head_toss' });
       return;
     }
     const thermoBox = this.thermometerHud.getLogicalHitbox();
@@ -1172,10 +1459,16 @@ export class EngineApp {
 
     let movedThisFrame = false;
 
+    const qaSpeedMult = this.autoWalkAct1 && this.autoWalkSpeed === 3 ? 3.0 : 1.0;
+    const qaCutsceneDt =
+      this.autoWalkAct1 && this.autoWalkSpeed === 3 ? dtSec * 2.5 : dtSec;
+
     if (mode === 'road') {
-      // Advance zero-click sequential auto-dialogue queue
+      // Advance zero-click sequential auto-dialogue queue (accelerated when 3x QA mode is active)
+      const dialogueDt =
+        this.autoWalkAct1 && this.autoWalkSpeed === 3 ? dtSec * 2.6 : dtSec;
       if (this.dialogueHoldTimerSec > 0) {
-        this.dialogueHoldTimerSec -= dtSec;
+        this.dialogueHoldTimerSec -= dialogueDt;
         if (this.dialogueHoldTimerSec <= 0) {
           this.playNextDialogueLine();
         }
@@ -1183,25 +1476,59 @@ export class EngineApp {
         this.playNextDialogueLine();
       }
       const isHeadDropActive = this.roadStage.isHeadDropEggActive();
-      const isAutoDialogueHolding =
-        isHeadDropActive || this.dialogueHoldTimerSec > 0 || this.dialogueQueue.length > 0;
-      const isStoryBeatBusy = isAutoDialogueHolding || this.traveler.isStoryBeatVisualActive();
+      const isActionSeqActive = this.storyActionLayer.isFrameSequenceActive();
+      const isAnyDialogueActive = this.dialogueHoldTimerSec > 0 || this.dialogueQueue.length > 0;
+      const isDialogueBlockingMovement =
+        isHeadDropActive ||
+        isActionSeqActive ||
+        (this.dialogueHoldTimerSec > 0 && this.activeDialogueBlocksMovement) ||
+        this.dialogueQueue.some((item) => item.blocking);
+      const isStoryBeatBusy =
+        isHeadDropActive ||
+        isActionSeqActive ||
+        isAnyDialogueActive ||
+        this.traveler.isStoryBeatVisualActive();
 
       const speedMultiplier =
         this.traveler.mount.getSpeedBonus() *
-        (this.traveler.isExhaustedNoodleMode() ? 0.5 : 1.0);
+        (this.traveler.isExhaustedNoodleMode() ? 0.5 : 1.0) *
+        qaSpeedMult;
       const speedComp = this.roadStage.getCameraSpeedCompensation(this.director.getCurrentTU());
-      const deltaTU = isAutoDialogueHolding
+
+      // Auto-Walk Act 1 QA mode: smoothly top up buffer while in Act 1 and not paused for an interactive beat
+      if (this.autoWalkAct1) {
+        const activeActNum = this.storyDirector.getCurrentAct()?.act ?? 1;
+        if (activeActNum !== 1 || this.director.getCurrentTU() >= 15000) {
+          this.autoWalkAct1 = false;
+          this.emitTelemetry(true);
+        } else if (
+          !isDialogueBlockingMovement &&
+          !this.director.getIsReplaying() &&
+          this.propulsion.getPendingTU() < 14 * qaSpeedMult
+        ) {
+          this.propulsion.injectAutoWalkTU(18 * qaSpeedMult);
+        }
+      }
+
+      const deltaTU = isDialogueBlockingMovement
         ? 0
         : this.director.updateRoad(dtSec, speedMultiplier, speedComp);
-      if (deltaTU > 0.0005 && this.visualCruiseOffsetTU > 0) {
-        this.visualCruiseOffsetTU = Math.max(0, this.visualCruiseOffsetTU - deltaTU * 0.15);
+      // In public Chapter I release, keep free-roam cleanly inside Sanxingdui (<= 14990 TU)
+      if (
+        RELEASE_CONFIG.act1PublicRelease &&
+        (this.storyDirector.getCurrentAct()?.act ?? 1) === 1 &&
+        this.director.getCurrentTU() > 14990
+      ) {
+        this.director.setCurrentTU(14990);
+      }
+      if (this.visualCruiseOffsetTU > 0) {
+        this.visualCruiseOffsetTU = Math.max(0, this.visualCruiseOffsetTU - Math.max(deltaTU, 8 * dtSec));
       }
 
       const scaleMult = this.immersiveFullscreen ? 1.48 : 1.0;
       const maxStepUpY = Math.round(24 * scaleMult);
       const shouldStepUpToRoadsideNpc =
-        isAutoDialogueHolding &&
+        isDialogueBlockingMovement &&
         this.activeDialogueEventId !== null &&
         ROADSIDE_NPC_DIALOGUE_IDS.has(this.activeDialogueEventId);
       const targetOffsetY = shouldStepUpToRoadsideNpc ? -maxStepUpY : 0;
@@ -1218,23 +1545,26 @@ export class EngineApp {
         Math.max(0, -this.travelerRoadOffsetY / Math.max(1, maxStepUpY))
       );
       this.traveler.setRoadDepthScale(1.0 - depthFrac * 0.07);
+      const actForGround = this.storyDirector.getCurrentAct()?.act ?? 1;
+      const shenshuDropY = this.getGroundDropOffsetForTU(actForGround, this.director.getCurrentTU());
       this.traveler.setPosition(
-        this.roadStage.getTravelerScreenX(),
-        Math.round(this.groundY + this.travelerRoadOffsetY)
+        this.getEffectiveTravelerScreenX(),
+        Math.round(this.groundY + shenshuDropY + this.travelerRoadOffsetY)
       );
 
       const cruising =
-        !isAutoDialogueHolding &&
-        (this.propulsion.isCruising() || this.director.getIsReplaying());
+        !isDialogueBlockingMovement &&
+        (deltaTU > 0.0002 || this.director.getIsReplaying());
       movedThisFrame = deltaTU > 0.0005 || cruising || isStoryBeatBusy || isSteppingY;
 
-      if (isSteppingY && !cruising) {
-        // Couple gentle forward ground glide during diagonal step-up/back so feet never drift vertically
-        this.visualCruiseOffsetTU = Math.min(
-          18 * speedComp,
-          this.visualCruiseOffsetTU + 4.5 * speedComp * dtSec
-        );
-      }
+      const baseRefTU = Math.max(1, balanceConfig.propulsion.maxWalkSpeedTU) * Math.max(0.25, speedComp);
+      const walkSpeedScale =
+        cruising && dtSec > 0.0001
+          ? Math.min(1.5, Math.max(0.45, deltaTU / (baseRefTU * dtSec)))
+          : isSteppingY
+            ? 0.62
+            : 0;
+      this.traveler.setWalkSpeedScale(walkSpeedScale);
 
       if (cruising) {
         this.travelerRestingByUser = false;
@@ -1246,15 +1576,6 @@ export class EngineApp {
           this.traveler.clearIdleActionOnly();
         }
         this.traveler.setPose('walk');
-        // Keep background scrolling smoothly at a steady walking pace during 1.8s cruise hold
-        // even if `pendingTU` temporarily hit 0 between keystrokes.
-        if (deltaTU <= 0.0005 && !this.director.getIsReplaying()) {
-          const v = this.propulsion.getCruiseVelocityFactor();
-          this.visualCruiseOffsetTU = Math.min(
-            18 * speedComp,
-            this.visualCruiseOffsetTU + 12.2 * v * speedComp * dtSec
-          );
-        }
       } else {
         this.traveler.setPose(isSteppingY ? 'walk' : this.travelerRestingByUser ? 'rest' : 'idle');
 
@@ -1314,9 +1635,19 @@ export class EngineApp {
 
       this.traveler.setRaining(this.weatherEnv.shouldUseRainGear());
       this.traveler.setNightTint(effectiveNight);
-      this.traveler.setGoggleVisible(this.storyDirector.isGoggleUnlocked());
+      const actNum = currentAct?.act ?? 1;
+      const curRoadTU = this.director.getCurrentTU();
+      // Never show Goggle before T1.4 (3500 TU) even if localStorage remembered a prior run
+      this.traveler.setGoggleVisible(
+        this.storyDirector.isGoggleUnlocked() && (actNum >= 2 || curRoadTU >= 3500)
+      );
+      // Big Ba wakes up clean once Juni returns to the market (TU >= 9800)
+      if (actNum === 1 && curRoadTU >= 9800) {
+        this.roadStage.setBigBaKnockedOut(false);
+        this.roadStage.setBigBaScorched(false);
+      }
       this.traveler.setHoverMode(
-        this.storyDirector.isHoverUnlocked() && (currentAct?.act ?? 1) >= 2
+        this.storyDirector.isHoverUnlocked() && (actNum >= 2 || this.act1Completed)
       );
       if ((currentAct?.act ?? 1) === 1 && !isHeadDropActive) {
         this.traveler.setFacing(
@@ -1329,7 +1660,19 @@ export class EngineApp {
         this.storyDirector.hasSkill('bronze_starlight'),
         this.storyDirector.hasSkill('wind_glide') && this.propulsion.getPendingTU() > 10
       );
-      this.thermometerHud.setMiniFireballReady(this.storyDirector.isMiniFireballReadyToday());
+      const fireballUnlocked =
+        actNum >= 2 || curRoadTU >= 600 || this.storyDirector.hasSkill('mini_fireball');
+      const fireballUnlockChanged = this.thermometerHud.setMiniFireballState(
+        fireballUnlocked,
+        this.storyDirector.isMiniFireballReadyToday()
+      );
+      const headTossUnlockChanged = this.thermometerHud.setHeadTossState(
+        this.storyDirector.hasSkill('head_toss'),
+        this.storyDirector.isHeadTossReady()
+      );
+      if (fireballUnlockChanged || headTossUnlockChanged) {
+        this.syncHitRegions(true);
+      }
       this.traveler.update(dtSec);
 
       const pendingTarget = this.director.getPendingAirportTarget();
@@ -1343,6 +1686,11 @@ export class EngineApp {
         effectiveNight
       );
       this.roadStage.update(dtSec);
+      this.storyActionLayer.update(
+        qaCutsceneDt,
+        this.director.getCurrentTU() + this.visualCruiseOffsetTU,
+        this.immersiveFullscreen
+      );
       this.weatherEnv.update(dtSec);
     } else if (mode === 'prologue') {
       const currentAct = this.storyDirector.getCurrentAct();
@@ -1365,7 +1713,7 @@ export class EngineApp {
         effectiveNight
       );
       this.roadStage.update(dtSec);
-      this.prologueStage.update(dtSec);
+      this.prologueStage.update(qaCutsceneDt);
       if (this.prologueStage.isInRiverbankPhase()) {
         this.weatherEnv.update(dtSec);
       }
@@ -1378,6 +1726,12 @@ export class EngineApp {
       this.traveler.update(dtSec);
     } else if (mode === 'airport_cutscene') {
       this.airportStage.update(dtSec);
+    } else if (mode === 'video_cutscene') {
+      this.storyActionLayer.update(
+        qaCutsceneDt,
+        this.director.getCurrentTU(),
+        this.immersiveFullscreen
+      );
     }
 
     // Dynamic FPS Guard: 60 FPS when active, 18 FPS when idle
@@ -1407,6 +1761,10 @@ export class EngineApp {
     const perf = this.perfGuard.getStatus();
 
     const lang = this.storyDirector.getLanguage();
+    const actNum = this.storyDirector.getCurrentAct()?.act ?? 1;
+    const isAct1ReleaseScope = RELEASE_CONFIG.act1PublicRelease && actNum === 1;
+    const visibleNextLm =
+      nextLm && (!isAct1ReleaseScope || nextLm.triggerTU <= 15000) ? nextLm : null;
     const snapshot: JourneyTelemetrySnapshot = {
       currentMapId: map.manifest.id,
       currentMapName: this.localizeMapName(map.manifest.id, map.manifest.name, lang),
@@ -1415,15 +1773,15 @@ export class EngineApp {
       currentMountName: this.localizeMountName(mount.manifest.id, mount.manifest.name, lang),
       stageMode: this.director.getStageMode(),
       currentTU: Math.round(this.director.getCurrentTU() * 10) / 10,
-      totalTU: map.route.totalTU,
+      totalTU: isAct1ReleaseScope ? 15000 : map.route.totalTU,
       pendingTU: Math.round(this.propulsion.getPendingTU() * 10) / 10,
       todayTU: Math.round(this.propulsion.getTodayTU() * 10) / 10,
       todayWords: this.propulsion.getTodayWords(),
       todaySteps: this.propulsion.getTodaySteps(),
       loopCount: this.director.getLoopCount(),
-      nextLandmarkName: nextLm ? this.localizeLandmarkName(nextLm.name, lang) : null,
-      nextLandmarkDistanceTU: nextLm
-        ? Math.max(0, Math.round(nextLm.triggerTU - this.director.getCurrentTU()))
+      nextLandmarkName: visibleNextLm ? this.localizeLandmarkName(visibleNextLm.name, lang) : null,
+      nextLandmarkDistanceTU: visibleNextLm
+        ? Math.max(0, Math.round(visibleNextLm.triggerTU - this.director.getCurrentTU()))
         : null,
       activeLandmarkName: activeLm ? this.localizeLandmarkName(activeLm.name, lang) : null,
       pendingAirportTargetName: airportTarget
@@ -1457,7 +1815,11 @@ export class EngineApp {
       currentActTitle: this.storyDirector.getCurrentActTitle(),
       unlockedSkills: this.storyDirector.getUnlockedSkills(),
       miniFireballReadyToday: this.storyDirector.isMiniFireballReadyToday(),
+      headTossReady: this.storyDirector.isHeadTossReady(),
       goggleUnlocked: this.storyDirector.isGoggleUnlocked(),
+      act1Completed: this.act1Completed,
+      autoWalkActive: this.autoWalkAct1,
+      autoWalkSpeed: this.autoWalkSpeed,
       storyLanguage: this.storyDirector.getLanguage(),
       monitors: this.monitors,
       activeMonitorIndex: this.activeMonitorIndex,
@@ -1493,19 +1855,41 @@ export class EngineApp {
     );
   }
 
+  private getEffectiveTravelerScreenX(): number {
+    // Anchor Juni cleanly to the left of Market/Arena NPCs (~804..854px in 1080p space)
+    // across 16:10, 16:9, AND 21:9 ultrawide screens.
+    const rawX = this.roadStage.getTravelerScreenX();
+    const maxAnchorX = Math.round(this.logicalHeight * 0.49);
+    return Math.min(Math.max(220, rawX - 50), maxAnchorX);
+  }
+
   private clearDialogueQueue(): void {
     this.dialogueQueue = [];
     this.dialogueHoldTimerSec = 0;
     this.activeDialogueEventId = null;
+    this.activeDialogueBlocksMovement = false;
     this.pendingZone1OutroCutscene = false;
+    this.pendingArenaVideoEvent = null;
+    this.pendingAct2AfterStinger = false;
+    this.pendingChainedStoryIds = [];
+    this.traveler.setBroomGagFrame(null);
+    this.traveler.setBackView(false);
+    this.traveler.setHeadTossPhase('reset');
+    this.storyActionLayer.setCgSubtitle(null);
   }
 
-  private enqueueDialogueLines(event: StoryBeatEvent): void {
+  private enqueueDialogueLines(
+    event: StoryBeatEvent,
+    startIndex = 0,
+    endIndex?: number,
+    allowProceduralFireball = true
+  ): void {
     this.resetAndSuppressIdleTheater();
-    this.activeDialogueEventId = event.id;
+    const blocking = STOP_FOR_DIALOGUE_IDS.has(event.id);
     const lang = this.storyDirector.getLanguage();
     const lines = event.lines ?? [];
-    for (let i = 0; i < lines.length; i++) {
+    const sliceEnd = endIndex !== undefined ? Math.min(endIndex, lines.length) : lines.length;
+    for (let i = startIndex; i < sliceEnd; i++) {
       const line = lines[i];
       const speaker = line.speaker[lang];
       const text = line.text[lang];
@@ -1513,11 +1897,14 @@ export class EngineApp {
       const durationSec =
         line.durationSec ?? Math.min(4.8, Math.max(3.4, 2.8 + text.length * 0.045));
       this.dialogueQueue.push({
+        eventId: event.id,
+        blocking,
         text: formatted,
         durationSec,
         popup: line.popup,
         goggleExpr: line.goggleExpr,
-        triggerFireballKo: event.effect === 'mini_fireball_ko' && i === 1,
+        actions: line.actions,
+        triggerFireballKo: allowProceduralFireball && event.effect === 'mini_fireball_ko' && i === 1,
       });
     }
     if (this.dialogueHoldTimerSec <= 0) {
@@ -1528,17 +1915,48 @@ export class EngineApp {
   private playNextDialogueLine(): void {
     const next = this.dialogueQueue.shift();
     if (!next) {
+      if (this.pendingArenaVideoEvent) {
+        const arenaEv = this.pendingArenaVideoEvent;
+        this.pendingArenaVideoEvent = null;
+        this.dialogueHoldTimerSec = 0;
+        this.startArenaBattleSequence(arenaEv);
+        return;
+      }
+      if (this.pendingChainedStoryIds.length > 0) {
+        const nextChainId = this.pendingChainedStoryIds.shift()!;
+        this.dialogueHoldTimerSec = 0;
+        this.storyDirector.triggerChainedEventById(nextChainId);
+        return;
+      }
       this.dialogueHoldTimerSec = 0;
       this.activeDialogueEventId = null;
+      this.activeDialogueBlocksMovement = false;
       this.idleQuietSec = 0;
+      this.traveler.setBroomGagFrame(null);
+      this.traveler.setBackView(false);
+      this.traveler.setHeadTossPhase('reset');
+      this.storyActionLayer.setCgSubtitle(null);
+      if (this.storyActionLayer.isCgActive()) {
+        this.storyActionLayer.hideCG(0.45);
+      }
+      this.storyActionLayer.hideStingerBanner();
       if (this.pendingZone1OutroCutscene) {
         this.pendingZone1OutroCutscene = false;
         this.startZone1OutroCutscene();
+        return;
+      }
+      if (this.pendingAct2AfterStinger) {
+        this.pendingAct2AfterStinger = false;
+        this.finishAct1AndEnterAct2();
       }
       return;
     }
+    this.activeDialogueEventId = next.eventId;
+    this.activeDialogueBlocksMovement = next.blocking;
     this.dialogueHoldTimerSec = next.durationSec;
     this.traveler.showStoryBubble(next.text, next.durationSec);
+    this.storyActionLayer.setCgSubtitle(next.text);
+    this.executeVisualActions(next.actions);
     if (next.goggleExpr !== undefined && this.storyDirector.isGoggleUnlocked()) {
       this.traveler.setGoggleExpression(next.goggleExpr, Math.max(2.4, next.durationSec));
     }
@@ -1578,17 +1996,242 @@ export class EngineApp {
     }
   }
 
-  private startZone1OutroCutscene(): void {
+  private executeVisualActions(actions?: StoryVisualAction[]): void {
+    if (!actions || actions.length === 0) return;
+    const mapId = this.director.getActiveMap().manifest.id;
+    const lang = this.storyDirector.getLanguage();
+    for (const act of actions) {
+      switch (act.type) {
+        case 'set_traveler_variant':
+          this.traveler.setVisualVariant(act.variant);
+          break;
+        case 'show_prop':
+          this.storyActionLayer.showProp(
+            mapId,
+            act.asset,
+            act.label?.[lang] ?? '',
+            act.durationSec ?? 3.2,
+            this.traveler.container.x,
+            this.traveler.container.y
+          );
+          break;
+        case 'show_cg':
+          this.storyActionLayer.showCG(
+            mapId,
+            act.asset,
+            act.fallbackTitle?.[lang] ?? '',
+            act.fadeSec ?? 0.7
+          );
+          break;
+        case 'hide_cg':
+          this.storyActionLayer.hideCG(act.fadeSec ?? 0.65);
+          break;
+        case 'set_tree_lit':
+          this.storyActionLayer.setTreeLit(act.lit, mapId, act.litAsset, act.fadeSec ?? 1.4);
+          break;
+        case 'play_frames':
+          this.storyActionLayer.tryStartFrameSequence(
+            act.dir,
+            act.fps ?? 12,
+            act.onlyIfRealFrames ?? true
+          );
+          break;
+        case 'set_broom_gag_frame':
+          this.traveler.setBroomGagFrame(act.frame);
+          break;
+        case 'set_back_view':
+          this.traveler.setBackView(act.active);
+          break;
+        case 'twig_spark_fizzle':
+          this.traveler.triggerTwigSparkFizzle();
+          break;
+        case 'bamboo_guide_firefly':
+          this.storyActionLayer.triggerBambooGuideFirefly(
+            act.durationSec ?? 9.5,
+            this.traveler.container.x,
+            this.groundY
+          );
+          break;
+        case 'vanishing_passerby':
+          this.storyActionLayer.setVanishingPasserby(
+            act.phase,
+            mapId,
+            this.traveler.container.x,
+            this.groundY
+          );
+          break;
+        case 'head_toss_stinger': {
+          if (act.phase === 'throw') {
+            const stingerEv = this.storyDirector.getEventById('sxd_t5_6_head_toss_stinger');
+            const vf = stingerEv?.videoFrames;
+            const startedVideo =
+              vf &&
+              PackAssetLoader.listWorkspaceFrameUrls(vf.dir).length >= 2 &&
+              this.storyActionLayer.tryStartFrameSequence({
+                dir: vf.dir,
+                fps: vf.fps ?? 12,
+                onlyIfRealFrames: true,
+              });
+            if (!startedVideo) {
+              const scaleMult = this.immersiveFullscreen ? 1.48 : 1.0;
+              this.traveler.setHeadTossPhase('throw', () => {
+                this.showComicPopup(
+                  lang === 'en' ? 'YEET!' : '咻——！',
+                  this.traveler.container.x + 195 * scaleMult,
+                  this.groundY - 190 * scaleMult,
+                  0xffa94d
+                );
+                this.triggerScreenShake(9, 0.45);
+              });
+            }
+          } else {
+            this.traveler.setHeadTossPhase(act.phase);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  private getGroundDropOffsetForTU(actNumber: number, tu: number): number {
+    if (actNumber !== 1 || tu <= 12400) return 0;
+    const t = Math.max(0, Math.min(1, (tu - 12400) / (13350 - 12400)));
+    const smooth = t * t * (3 - 2 * t);
+    // Align feet onto the lower carved stone plaza walkway in shenshu.jpeg (85.8% -> 92.5% = +72px at 1080p)
+    return Math.round(72 * (this.logicalHeight / 1080) * smooth);
+  }
+
+  private syncAct1VisualStateForTU(actNumber: number, tu: number): void {
+    this.storyActionLayer.reset();
+    this.traveler.setBroomGagFrame(null);
+    this.traveler.setBackView(false);
+    this.traveler.setHeadTossPhase('reset');
+    this.roadStage.setBigBaKnockedOut(actNumber === 1 && tu >= 8250 && tu < 8450);
+    this.roadStage.setBigBaScorched(actNumber === 1 && tu >= 8450 && tu < 9800);
+    if (actNumber >= 2) {
+      this.traveler.setVisualVariant('bare');
+      return;
+    }
+    let variant: TravelerVisualVariant = 'bare';
+    if (tu >= 13350) {
+      variant = 'mask';
+    } else if (tu >= 10100) {
+      variant = 'twig';
+    } else if (tu >= 8450) {
+      variant = 'exhausted';
+      this.traveler.setExhaustedNoodleMode(true);
+    } else if (tu >= 120) {
+      variant = 'twig';
+    }
+    this.traveler.setVisualVariant(variant);
+    if (tu >= 14900) {
+      const mapId = this.director.getActiveMap().manifest.id;
+      this.storyActionLayer.setTreeLit(true, mapId, 'chapters/act1/shenshu.jpeg', 0.25);
+    }
+  }
+
+  private startArenaBattleSequence(event: StoryBeatEvent): void {
+    const postStartIdx = event.id === 'sxd_t3_2_meet_big_ba' ? 3 : 2;
+    this.traveler.setBackView(false);
+    const vf = event.videoFrames;
+    if (!vf) {
+      this.enqueueDialogueLines(event, postStartIdx, undefined, false);
+      return;
+    }
+    const lang = this.storyDirector.getLanguage();
     this.propulsion.clearCruiseHold();
     this.dismissTravelerBubble();
+    const started = this.storyActionLayer.tryStartFrameSequence({
+      dir: vf.dir,
+      fps: vf.fps ?? 12,
+      onlyIfRealFrames: vf.onlyIfRealFrames ?? true,
+      introTitle: vf.introTitle?.[lang] ?? (lang === 'en' ? 'ARENA DUEL' : '演武场决战'),
+      introSub:
+        vf.introSub?.[lang] ??
+        (lang === 'en' ? 'Juni vs. Champion Big Ba' : '朱妮 vs 卫冕冠军·大巴'),
+      outroTitle: vf.outroTitle?.[lang] ?? (lang === 'en' ? 'VICTORY' : '胜负已分'),
+      outroSub:
+        vf.outroSub?.[lang] ??
+        (lang === 'en'
+          ? 'The Sky-Girl wins! Big Ba is knocked out...'
+          : '天女获胜！大巴晕倒在演武场……'),
+      slowMoWindows: vf.slowMoWindows,
+      onPopupMoment: (popupText) => {
+        this.showComicPopup(
+          popupText,
+          Math.round(this.logicalWidth * 0.56),
+          Math.round(this.logicalHeight * 0.28),
+          0xffd85a
+        );
+        this.triggerScreenShake(12, 0.55);
+      },
+      onOutroMidpoint: () => {
+        this.storyDirector.consumeMiniFireballToday();
+        this.thermometerHud.setMiniFireballReady(false);
+        this.roadStage.setBigBaKnockedOut(true);
+        this.traveler.setVisualVariant('exhausted');
+        this.traveler.setExhaustedNoodleMode(true);
+        if (this.storyDirector.isGoggleUnlocked()) {
+          this.traveler.setGoggleExpression(1, 3.0);
+        }
+        this.emitTelemetry(true);
+      },
+      onComplete: () => {
+        this.enqueueDialogueLines(event, postStartIdx, undefined, false);
+        this.emitTelemetry(true);
+      },
+    });
+    if (!started) {
+      this.enqueueDialogueLines(event, postStartIdx, undefined, false);
+    }
+  }
+
+  private startZone1OutroCutscene(): void {
+    this.cancelAllOverlayStages();
+    this.propulsion.clearCruiseHold();
     this.roadStage.onExit();
     this.weatherEnv.setOutdoorVisible(false);
     this.traveler.container.visible = false;
     this.director.setStageMode('video_cutscene');
 
     const mapId = this.director.getActiveMap().manifest.id;
-    const src = PackAssetLoader.resolvePackVideoUrl('maps', mapId, 'cutscenes/zone1_outro.mp4');
     const lang = this.storyDirector.getLanguage();
+    const outroEvent = this.storyDirector.getEventById('sxd_t5_5_awakening');
+    const framesCfg = outroEvent?.videoFrames ?? {
+      dir: 'assets/zone1/video_frames/outro',
+      fps: 12,
+      onlyIfRealFrames: false,
+    };
+    const startedFrames = this.storyActionLayer.tryStartFrameSequence({
+      dir: framesCfg.dir,
+      fps: framesCfg.fps ?? 12,
+      onlyIfRealFrames: framesCfg.onlyIfRealFrames ?? false,
+      introTitle:
+        framesCfg.introTitle?.[lang] ??
+        (lang === 'en' ? 'THE SACRED TREE AWAKENS' : '神树觉醒'),
+      introSub:
+        framesCfg.introSub?.[lang] ??
+        (lang === 'en'
+          ? 'Nine sun-birds rise in a golden crown'
+          : '九只太阳神鸟苏醒，第一根金羽飘落'),
+      outroTitle:
+        framesCfg.outroTitle?.[lang] ??
+        (lang === 'en' ? 'ACT I · SANXINGDUI COMPLETE' : '第一章 · 广汉三星堆 完'),
+      outroSub:
+        framesCfg.outroSub?.[lang] ??
+        (lang === 'en'
+          ? 'Next Destination · Panda Base'
+          : '乘着金羽微光，前往第二幕 · 熊猫基地'),
+      onComplete: () => {
+        this.completeVideoCutscene();
+      },
+    });
+    if (startedFrames) {
+      this.emitTelemetry(true);
+      return;
+    }
+
+    const src = PackAssetLoader.resolvePackVideoUrl('maps', mapId, 'cutscenes/zone1_outro.mp4');
     this.callbacks.onCutsceneVideoChange?.({
       active: true,
       src,
@@ -1602,14 +2245,66 @@ export class EngineApp {
 
   public completeVideoCutscene(): void {
     this.callbacks.onCutsceneVideoChange?.(null);
+    const stingerEv = this.storyDirector.getEventById('sxd_t5_6_head_toss_stinger');
+    if (stingerEv && (this.storyDirector.getCurrentAct()?.act ?? 1) === 1) {
+      // Show Act 1 Post-Credits Head-Toss Stinger before entering Act 2 Panda Base
+      this.cancelAllOverlayStages();
+      this.director.setStageMode('road');
+      this.weatherEnv.setOutdoorVisible(true);
+      this.roadStage.onEnter();
+      this.traveler.container.visible = true;
+      this.travelerRoadOffsetY = 0;
+      this.traveler.setRoadDepthScale(1.0);
+      this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
+      this.traveler.setFacing(1);
+      this.director.setCurrentTU(14950);
+      this.syncAct1VisualStateForTU(1, 14950);
+      this.pendingAct2AfterStinger = true;
+      this.storyDirector.replayEventById('sxd_t5_6_head_toss_stinger');
+      this.emitTelemetry(true);
+      return;
+    }
+    this.finishAct1AndEnterAct2();
+  }
+
+  private finishAct1AndEnterAct2(): void {
+    this.autoWalkAct1 = false;
+    this.callbacks.onCutsceneVideoChange?.(null);
     this.storyDirector.unlockHover();
     this.traveler.setHoverMode(true);
     this.traveler.setExhaustedNoodleMode(false);
+
+    if (RELEASE_CONFIG.act1PublicRelease) {
+      this.act1Completed = true;
+      try {
+        localStorage.setItem(ACT1_COMPLETED_KEY, '1');
+      } catch {
+        // Ignore storage failures
+      }
+      this.traveler.container.visible = true;
+      this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
+      this.traveler.setFacing(1);
+      this.weatherEnv.setOutdoorVisible(true);
+      this.roadStage.onEnter();
+      this.director.setStageMode('road');
+      this.director.setCurrentTU(14950);
+      this.syncAct1VisualStateForTU(1, 14950);
+      this.storyActionLayer.setTreeLit(
+        true,
+        this.director.getActiveMap().manifest.id,
+        'chapters/act1/shenshu.jpeg',
+        0.25
+      );
+      this.callbacks.onRoadmapPostcardChange?.(true, true);
+      this.emitTelemetry(true);
+      return;
+    }
+
     const jumped = this.storyDirector.jumpToAct(2, true);
     this.director.setCurrentTU(jumped ? jumped.startTU : 15000);
     if (this.director.getStageMode() !== 'overworld_transition') {
       this.traveler.container.visible = true;
-      this.traveler.setPosition(this.roadStage.getTravelerScreenX(), this.groundY);
+      this.traveler.setPosition(this.getEffectiveTravelerScreenX(), this.groundY);
       this.weatherEnv.setOutdoorVisible(true);
       this.roadStage.onEnter();
       this.director.setStageMode('road');

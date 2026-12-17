@@ -16,6 +16,10 @@
   },
   "assets": {
     "spriteSheet": "traveler_walk.png",
+    "twigSpriteSheet": "traveler_walk_twig.png",
+    "exhaustedSpriteSheet": "traveler_walk_exhausted.png",
+    "maskSpriteSheet": "traveler_walk_mask.png",
+    "variantFrameWidth": 320,
     "rainSpriteSheet": "traveler_rain.png",
     "frameWidth": 256,
     "frameHeight": 480,
@@ -33,7 +37,7 @@
     "spicyFlyDisplayHeight": 184,
     "animations": {
       "idle": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
-      "walk": { "row": 0, "startCol": 0, "frames": 6, "fps": 12 },
+      "walk": { "row": 0, "startCol": 0, "frames": 6, "fps": 8.2 },
       "rest": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
       "eat": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },
       "pray": { "row": 0, "startCol": 2, "frames": 1, "fps": 1 },

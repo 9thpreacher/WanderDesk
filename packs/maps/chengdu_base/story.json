@@ -10,103 +10,296 @@
     "titleSub": "Sanxingdui",
     "caption": {
       "zh": "呜呜呜，飞行扫帚断了，怎么办？",
-      "en": "Waaah, my flying broom snapped! What should I do?"
+      "en": "Waaah, my flying broom snapped! What do I do now?"
     }
   },
   "acts": [
     {
       "act": 1,
       "id": "act1_sanxingdui",
-      "title": { "zh": "第一幕 · 广汉三星堆", "en": "Act 1 · Sanxingdui Ruins" },
+      "title": {
+        "zh": "第一幕 · 广汉三星堆",
+        "en": "Act 1 · Sanxingdui Ruins"
+      },
       "startTU": 0,
       "endTU": 15000,
       "midLayer": "layers/mid_sanxingdui.png",
-      "overworldPoint": { "x": 0.84, "y": 0.25 },
+      "overworldPoint": {
+        "x": 0.84,
+        "y": 0.25
+      },
       "nightMode": false,
       "forcedStarryNight": false,
       "segments": [
         {
           "id": "act1_hepan",
-          "label": { "zh": "鸭子河畔", "en": "Yazi Riverbank" },
+          "label": {
+            "zh": "鸭子河畔",
+            "en": "Yazi Riverbank"
+          },
           "asset": "chapters/act1/hepan.jpeg",
           "startTU": 0,
           "endTU": 800
         },
         {
           "id": "act1_zulin",
-          "label": { "zh": "幽深竹林", "en": "Bamboo Trail" },
+          "label": {
+            "zh": "幽深竹林",
+            "en": "Bamboo Trail"
+          },
           "asset": "chapters/act1/zulin.jpeg",
           "startTU": 800,
           "endTU": 1450
         },
         {
           "id": "act1_zhulin2",
-          "label": { "zh": "竹林变奏", "en": "Bamboo Trail II" },
+          "label": {
+            "zh": "竹林变奏",
+            "en": "Bamboo Trail II"
+          },
           "asset": "chapters/act1/zhulin2.jpeg",
           "startTU": 1450,
           "endTU": 2000
         },
         {
           "id": "act1_zulin3",
-          "label": { "zh": "幽深竹林·远山段", "en": "Bamboo Trail III" },
+          "label": {
+            "zh": "幽深竹林·远山段",
+            "en": "Bamboo Trail III"
+          },
           "asset": "chapters/act1/zulin3.jpeg",
           "startTU": 2000,
           "endTU": 2450
         },
         {
           "id": "act1_zulinchu",
-          "label": { "zh": "竹林出口·纵目遗迹", "en": "Ruins Gate" },
+          "label": {
+            "zh": "竹林出口·纵目遗迹",
+            "en": "Ruins Gate"
+          },
           "asset": "chapters/act1/zulinchu.jpeg",
           "startTU": 2450,
           "endTU": 3200
         },
         {
           "id": "act1_chuzulin2",
-          "label": { "zh": "出林石阶·市集前哨", "en": "Outpost Trail" },
+          "label": {
+            "zh": "出林石阶·市集前哨",
+            "en": "Outpost Trail"
+          },
           "asset": "chapters/act1/chuzulin2.jpeg",
           "startTU": 3200,
           "endTU": 4100
         },
         {
           "id": "act1_jishi",
-          "label": { "zh": "古蜀青铜市集", "en": "Bronze Market" },
+          "label": {
+            "zh": "古蜀青铜市集",
+            "en": "Bronze Market"
+          },
           "asset": "chapters/act1/jishi.jpeg",
           "startTU": 4100,
           "endTU": 6100
         },
         {
           "id": "act1_jishi_to_arena",
-          "label": { "zh": "演武场前道", "en": "Road to the Arena" },
+          "label": {
+            "zh": "演武场前道",
+            "en": "Road to the Arena"
+          },
           "asset": "chapters/act1/jishi_to_arena.jpeg",
           "startTU": 6100,
           "endTU": 6950
         },
         {
           "id": "act1_yanwuchang",
-          "label": { "zh": "古蜀演武场", "en": "Martial Arena" },
+          "label": {
+            "zh": "古蜀演武场",
+            "en": "Martial Arena"
+          },
           "asset": "chapters/act1/yanwuchang.jpeg",
           "startTU": 6950,
           "endTU": 9200
         },
         {
           "id": "act1_arena_to_shenshu",
-          "label": { "zh": "神树幽径", "en": "Path to the Sacred Tree" },
+          "label": {
+            "zh": "神树幽径",
+            "en": "Path to the Sacred Tree"
+          },
           "asset": "chapters/act1/arena_to_shenshu.jpeg",
           "startTU": 12000,
           "endTU": 13100
         },
         {
           "id": "act1_shenshu",
-          "label": { "zh": "通天青铜神树", "en": "Sacred Bronze Tree" },
-          "asset": "chapters/act1/shenshu.jpeg",
+          "label": {
+            "zh": "通天青铜神树",
+            "en": "Sacred Bronze Tree"
+          },
+          "asset": "chapters/act1/shenshu_dim.jpeg",
           "startTU": 13100,
           "endTU": 15000
         }
       ],
       "npcs": [
         {
+          "id": "market_auntie_lo",
+          "name": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
+          "sheet": "npcs/market_auntie_lo.png",
+          "kind": "static_cell",
+          "row": 0,
+          "col": 0,
+          "gridCols": 1,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 6,
+          "panelFrac": 0.505,
+          "triggerTU": 4730,
+          "facing": 1,
+          "depthOffsetY": -34,
+          "depthScale": 1.0,
+          "displayHeight": 182
+        },
+        {
+          "id": "standing_bronze_statue",
+          "name": {
+            "zh": "青铜大立人像",
+            "en": "Standing Bronze Statue"
+          },
+          "sheet": "npcs/standing_statue.png",
+          "kind": "anim_row",
+          "row": 0,
+          "col": 0,
+          "frames": 2,
+          "fps": 0.45,
+          "gridCols": 2,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 6,
+          "panelFrac": 0.645,
+          "triggerTU": 10600,
+          "facing": -1,
+          "depthOffsetY": -40,
+          "depthScale": 1.0,
+          "displayHeight": 198
+        },
+        {
+          "id": "npc_jishi_gold_merchant",
+          "name": {
+            "zh": "金师傅",
+            "en": "Master Jin"
+          },
+          "sheet": "npcs/master_jin_half_mask.png",
+          "kind": "static_cell",
+          "row": 0,
+          "col": 0,
+          "gridCols": 1,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 6,
+          "panelFrac": 0.785,
+          "triggerTU": 11100,
+          "facing": 1,
+          "depthOffsetY": -40,
+          "depthScale": 0.92,
+          "displayHeight": 164
+        },
+        {
+          "id": "jade_cong_elder",
+          "name": {
+            "zh": "玉琮老者",
+            "en": "Jade Cong Elder"
+          },
+          "sheet": "npcs/jade_cong_elder.png",
+          "kind": "static_cell",
+          "row": 0,
+          "col": 0,
+          "gridCols": 1,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 6,
+          "panelFrac": 0.945,
+          "triggerTU": 11600,
+          "facing": 1,
+          "depthOffsetY": -36,
+          "depthScale": 0.95,
+          "displayHeight": 162
+        },
+        {
+          "id": "arena_crier",
+          "name": {
+            "zh": "报幕人",
+            "en": "Crier"
+          },
+          "sheet": "npcs/arena_crier.png",
+          "kind": "static_cell",
+          "row": 0,
+          "col": 0,
+          "gridCols": 1,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 7,
+          "panelFrac": 0.39,
+          "triggerTU": 6450,
+          "facing": 1,
+          "depthOffsetY": -24,
+          "depthScale": 0.96,
+          "displayHeight": 160
+        },
+        {
+          "id": "arena_big_ba",
+          "name": {
+            "zh": "大巴",
+            "en": "Big Ba"
+          },
+          "sheet": "npcs/arena_big_ba.png",
+          "kind": "static_cell",
+          "row": 0,
+          "col": 0,
+          "gridCols": 1,
+          "gridRows": 1,
+          "behavior": "static",
+          "panelIndex": 8,
+          "panelFrac": 0.56,
+          "triggerTU": 8200,
+          "facing": 1,
+          "depthOffsetY": -24,
+          "depthScale": 1.0,
+          "displayHeight": 208
+        },
+        {
+          "id": "npc_jishi_bronze_merchant",
+          "name": {
+            "zh": "青铜面具商贩",
+            "en": "Bronze Mask Merchant"
+          },
+          "sheet": "npcs/passers_merchants.png",
+          "kind": "anim_row",
+          "row": 2,
+          "col": 0,
+          "frames": 3,
+          "fps": 2.4,
+          "gridCols": 5,
+          "gridRows": 4,
+          "behavior": "showcase",
+          "panelIndex": 6,
+          "panelFrac": 0.24,
+          "triggerTU": 4550,
+          "facing": 1,
+          "depthOffsetY": -44,
+          "depthScale": 0.9,
+          "displayHeight": 152
+        },
+        {
           "id": "npc_sparse_sunwheel_1",
-          "name": { "zh": "提太阳轮路人", "en": "Sunwheel Passerby" },
+          "name": {
+            "zh": "提太阳轮路人",
+            "en": "Sunwheel Passerby"
+          },
           "sheet": "npcs/passers_merchants.png",
           "kind": "anim_row",
           "row": 0,
@@ -127,7 +320,10 @@
         },
         {
           "id": "npc_sparse_basket_1",
-          "name": { "zh": "背篓赶路村民", "en": "Basket Villager" },
+          "name": {
+            "zh": "背篓赶路村民",
+            "en": "Basket Villager"
+          },
           "sheet": "npcs/5z.png",
           "kind": "anim_row",
           "row": 1,
@@ -148,7 +344,10 @@
         },
         {
           "id": "npc_crowd_ding_1",
-          "name": { "zh": "捧青铜鼎路人", "en": "Bronze-Ding Passerby" },
+          "name": {
+            "zh": "捧青铜鼎路人",
+            "en": "Bronze-Ding Passerby"
+          },
           "sheet": "npcs/passers_merchants.png",
           "kind": "anim_row",
           "row": 1,
@@ -166,120 +365,38 @@
           "depthOffsetY": -14,
           "depthScale": 0.91,
           "displayHeight": 148
-        },
-        {
-          "id": "npc_jishi_bronze_merchant",
-          "name": { "zh": "青铜面具商贩", "en": "Bronze Mask Merchant" },
-          "sheet": "npcs/passers_merchants.png",
-          "kind": "anim_row",
-          "row": 2,
-          "col": 0,
-          "frames": 3,
-          "fps": 2.4,
-          "gridCols": 5,
-          "gridRows": 4,
-          "behavior": "showcase",
-          "panelIndex": 6,
-          "panelFrac": 0.24,
-          "triggerTU": 4550,
-          "facing": 1,
-          "depthOffsetY": -44,
-          "depthScale": 0.9,
-          "displayHeight": 152
-        },
-        {
-          "id": "market_auntie_lo",
-          "name": { "zh": "洛大婶", "en": "Auntie Lo" },
-          "sheet": "npcs/market_auntie_lo.png",
-          "kind": "static_cell",
-          "row": 0,
-          "col": 0,
-          "gridCols": 1,
-          "gridRows": 1,
-          "behavior": "static",
-          "panelIndex": 6,
-          "panelFrac": 0.48,
-          "triggerTU": 5350,
-          "facing": 1,
-          "depthOffsetY": -34,
-          "depthScale": 1.0,
-          "displayHeight": 182
-        },
-        {
-          "id": "npc_jishi_gold_merchant",
-          "name": { "zh": "金大爷", "en": "Master Jin" },
-          "sheet": "npcs/passers_merchants.png",
-          "kind": "anim_row",
-          "row": 3,
-          "col": 0,
-          "frames": 3,
-          "fps": 2.2,
-          "gridCols": 5,
-          "gridRows": 4,
-          "behavior": "showcase",
-          "panelIndex": 6,
-          "panelFrac": 0.72,
-          "triggerTU": 5750,
-          "facing": -1,
-          "depthOffsetY": -44,
-          "depthScale": 0.9,
-          "displayHeight": 152
-        },
-        {
-          "id": "arena_golden_scepter",
-          "name": { "zh": "黄金权杖", "en": "Golden Scepter" },
-          "sheet": "npcs/sxd_props.png",
-          "kind": "static_cell",
-          "row": 0,
-          "col": 0,
-          "gridCols": 3,
-          "gridRows": 1,
-          "behavior": "static",
-          "panelIndex": 8,
-          "panelFrac": 0.34,
-          "triggerTU": 7150,
-          "facing": 1,
-          "depthOffsetY": -36,
-          "depthScale": 1.0,
-          "displayHeight": 116
-        },
-        {
-          "id": "arena_big_ba",
-          "name": { "zh": "大巴", "en": "Big Ba" },
-          "sheet": "npcs/arena_big_ba.png",
-          "kind": "static_cell",
-          "row": 0,
-          "col": 0,
-          "gridCols": 1,
-          "gridRows": 1,
-          "behavior": "static",
-          "panelIndex": 8,
-          "panelFrac": 0.60,
-          "triggerTU": 7650,
-          "facing": 1,
-          "depthOffsetY": -24,
-          "depthScale": 1.0,
-          "displayHeight": 208
         }
       ]
     },
     {
       "act": 2,
       "id": "act2_panda",
-      "title": { "zh": "第二幕 · 熊猫基地", "en": "Act 2 · Panda Base" },
+      "title": {
+        "zh": "第二幕 · 熊猫基地",
+        "en": "Act 2 · Panda Base"
+      },
       "startTU": 15000,
       "endTU": 32000,
       "midLayer": "layers/mid_panda.png",
-      "overworldPoint": { "x": 0.42, "y": 0.27 }
+      "overworldPoint": {
+        "x": 0.42,
+        "y": 0.27
+      }
     },
     {
       "act": 3,
       "id": "act3_jinli",
-      "title": { "zh": "第三幕 · 锦里古街", "en": "Act 3 · Jinli Ancient Street" },
+      "title": {
+        "zh": "第三幕 · 锦里古街",
+        "en": "Act 3 · Jinli Ancient Street"
+      },
       "startTU": 32000,
       "endTU": 55000,
       "midLayer": "layers/mid.png",
-      "overworldPoint": { "x": 0.53, "y": 0.62 },
+      "overworldPoint": {
+        "x": 0.53,
+        "y": 0.62
+      },
       "sponsorSlot": {
         "slotId": "jinli_stall",
         "label": "锦里招商小摊位",
@@ -289,11 +406,17 @@
     {
       "act": 4,
       "id": "act4_cloud_hotel",
-      "title": { "zh": "第四幕 · 城市云端酒店", "en": "Act 4 · Cloud Sky Hotel" },
+      "title": {
+        "zh": "第四幕 · 城市云端酒店",
+        "en": "Act 4 · Cloud Sky Hotel"
+      },
       "startTU": 55000,
       "endTU": 70000,
       "midLayer": "layers/mid.png",
-      "overworldPoint": { "x": 0.65, "y": 0.44 },
+      "overworldPoint": {
+        "x": 0.65,
+        "y": 0.44
+      },
       "nightMode": true,
       "sponsorSlot": {
         "slotId": "cloud_hotel",
@@ -304,20 +427,32 @@
     {
       "act": 5,
       "id": "act5_dujiangyan",
-      "title": { "zh": "第五幕 · 都江堰 & 青城山", "en": "Act 5 · Dujiangyan & Mt. Qingcheng" },
+      "title": {
+        "zh": "第五幕 · 都江堰 & 青城山",
+        "en": "Act 5 · Dujiangyan & Mt. Qingcheng"
+      },
       "startTU": 70000,
       "endTU": 90000,
       "midLayer": "layers/mid.png",
-      "overworldPoint": { "x": 0.11, "y": 0.28 }
+      "overworldPoint": {
+        "x": 0.11,
+        "y": 0.28
+      }
     },
     {
       "act": 6,
       "id": "act6_siguniang",
-      "title": { "zh": "第六幕 · 四姑娘山日照金山", "en": "Act 6 · Mt. Siguniang Finale" },
+      "title": {
+        "zh": "第六幕 · 四姑娘山日照金山",
+        "en": "Act 6 · Mt. Siguniang Finale"
+      },
       "startTU": 90000,
       "endTU": 100000,
       "midLayer": "layers/mid.png",
-      "overworldPoint": { "x": 0.18, "y": 0.68 }
+      "overworldPoint": {
+        "x": 0.18,
+        "y": 0.68
+      }
     }
   ],
   "events": [
@@ -326,32 +461,137 @@
       "act": 1,
       "triggerTU": 120,
       "effect": "bronze_dust",
-      "durationSec": 10.0,
-      "title": { "zh": "T1.1 · 河畔迫降", "en": "T1.1 · Riverbank Crash" },
+      "durationSec": 12.0,
+      "title": {
+        "zh": "T1.1 · 河畔迫降",
+        "en": "T1.1 · Riverbank Crash"
+      },
       "bubble": {
-        "zh": "……哎哟。好吧，我的扫帚呢？",
-        "en": "...Ow. Okay. Where's my broom?"
+        "zh": "……哎哟。让我看看这半截断扫帚还能不能飞。",
+        "en": "...Ow. Let's see if this snapped half-broom can still fly."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "……哎哟。好吧，我的扫帚呢？",
-            "en": "...Ow. Okay. Where's my broom?"
+            "zh": "……哎哟。让我看看这半截断扫帚还能不能飞。",
+            "en": "...Ow. Let's see if this snapped half-broom can still fly."
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "起飞！起——飞！……我只是悲伤地蹦了一下。",
             "en": "Up! UP! ...I just did a sad little hop."
-          }
+          },
+          "actions": [
+            {
+              "type": "set_broom_gag_frame",
+              "frame": 1
+            }
+          ]
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "咦？断扫帚的魔力散掉了……怎么缩水成一根小竹枝了？！",
+            "en": "Huh? The snapped broom's magic fizzled out... why did it shrink into a tiny bamboo twig?!"
+          },
+          "popup": {
+            "text": "POOF!",
+            "shakePx": 4,
+            "color": "#ffe47a"
+          },
+          "actions": [
+            {
+              "type": "set_broom_gag_frame",
+              "frame": 2
+            },
+            {
+              "type": "set_traveler_variant",
+              "variant": "twig"
+            },
+            {
+              "type": "show_prop",
+              "asset": "npcs/bamboo_twig.png",
+              "label": {
+                "zh": "小竹枝",
+                "en": "Bamboo Twig"
+              },
+              "durationSec": 3.2
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "没关系。女巫偶尔也是要走路的。大概吧。",
             "en": "This is fine. Witches walk sometimes. Probably."
+          },
+          "actions": [
+            {
+              "type": "set_broom_gag_frame",
+              "frame": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sxd_t1_1b_fireball_foreshadow",
+      "act": 1,
+      "triggerTU": 600,
+      "effect": "bronze_dust",
+      "durationSec": 9.0,
+      "title": {
+        "zh": "T1.1b · 竹枝试法",
+        "en": "T1.1b · Testing the Twig"
+      },
+      "bubble": {
+        "zh": "完了，大魔法全失灵了……现在好像就剩最基础的小火球还能点着？",
+        "en": "Oh no, all my big spells failed... looks like only the most basic little fireball still lights up?"
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "试试挥一下这根小竹枝……完了，大魔法全失灵了，现在好像就剩最基础的小火球还能点着？",
+            "en": "Let me try waving this little twig... Oh no, all my big spells failed—looks like only the most basic little fireball still lights up?"
+          },
+          "popup": {
+            "text": "POOF!",
+            "shakePx": 2,
+            "color": "#ffbb55"
+          },
+          "actions": [
+            {
+              "type": "twig_spark_fizzle"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "算了，走一步看一步吧。前面是一片好深的竹林，先去找个有人的地方。",
+            "en": "Well, one step at a time. Deep bamboo woods ahead—let's find someone first."
           }
         }
       ]
@@ -361,25 +601,151 @@
       "act": 1,
       "triggerTU": 1300,
       "effect": "bamboo_leaf",
-      "durationSec": 7.5,
-      "title": { "zh": "T1.2 · 幽深竹林", "en": "T1.2 · Bamboo Forest" },
+      "durationSec": 10.0,
+      "title": {
+        "zh": "T1.2 · 幽深竹林",
+        "en": "T1.2 · Bamboo Forest"
+      },
       "bubble": {
         "zh": "前方远处那道金色微光刚才是不是……对我眨眼了？",
-        "en": "Did that golden sparkle far ahead just... wink at me?"
+        "en": "Did that golden sparkle up ahead just... wink at me?"
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "前方远处那道金色微光刚才是不是……对我眨眼了？",
-            "en": "Did that golden sparkle far ahead just... wink at me?"
+            "en": "Did that golden sparkle up ahead just... wink at me?"
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "太棒了，现在连一束光都要来调戏我。",
             "en": "Great. Now I'm being flirted with by light."
+          }
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "算了，跟着它走吧。有光的地方，总该有人。",
+            "en": "Fine, I'll follow it. Where there's light, there's usually people."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_t1_2b_bamboo_fireflies",
+      "act": 1,
+      "triggerTU": 1750,
+      "effect": "bamboo_leaf",
+      "durationSec": 9.5,
+      "title": {
+        "zh": "T1.2b · 竹林金萤与石刻",
+        "en": "T1.2b · Golden Fireflies & Carvings"
+      },
+      "bubble": {
+        "zh": "竹林里飘着的金色光点越来越多了……它真的在给我带路？",
+        "en": "More and more golden sparks are drifting through the bamboo... is it really guiding me?"
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "竹林里飘着的金色光点越来越多了……前面那颗金光，好像一直在给我带路？",
+            "en": "More and more golden sparks are drifting through the bamboo... is that glowing orb up ahead really guiding me?"
+          },
+          "actions": [
+            {
+              "type": "bamboo_guide_firefly",
+              "durationSec": 10.0
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "等一下，路边苔藓石头上刻着的怎么全是一双凸出来的大眼睛？我真的还在现代成都郊区吗……",
+            "en": "Wait a second—why are giant bulging eyes carved into these mossy stones? Am I even in modern Chengdu anymore..."
+          }
+        }
+      ]
+    },
+    {
+      "id": "sxd_t1_2c_vanishing_passerby",
+      "act": 1,
+      "triggerTU": 2200,
+      "effect": "bronze_dust",
+      "durationSec": 12.5,
+      "title": {
+        "zh": "T1.2c · 竹林问路惊魂",
+        "en": "T1.2c · The Vanishing Passerby"
+      },
+      "bubble": {
+        "zh": "……哎？！人怎么一眨眼就消失了？！",
+        "en": "...Huh?! Did they just vanish into thin air?!"
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "太好了，前面终于有个戴面具的路人！请问一下，往外走是去哪儿呀？",
+            "en": "Finally, someone in a mask! Excuse me—where does this path lead?"
+          },
+          "actions": [
+            {
+              "type": "vanishing_passerby",
+              "phase": "appear"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "……哎？！人、人呢？！怎么刚一靠近就化作青烟消失了？！",
+            "en": "...Huh?! Wh-where did they go?! Did they just dissolve into golden mist?!"
+          },
+          "popup": {
+            "text": "WHOOSH!",
+            "shakePx": 3,
+            "color": "#9ef2dc"
+          },
+          "actions": [
+            {
+              "type": "vanishing_passerby",
+              "phase": "vanish"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "这片竹林绝对有问题……前面好像快走出林子了，硬着头皮过去看看吧！",
+            "en": "Something is definitely eerie about these woods... Looks like the exit is right ahead—deep breath!"
           }
         }
       ]
@@ -389,78 +755,202 @@
       "act": 1,
       "triggerTU": 2600,
       "effect": "head_drop_egg",
-      "durationSec": 14.0,
-      "title": { "zh": "T1.3 · 咣当掉头赔礼", "en": "T1.3 · The Clunk" },
+      "durationSec": 13.8,
+      "title": {
+        "zh": "T1.3 · 咣当掉头赔礼",
+        "en": "T1.3 · The Clunk"
+      },
       "bubble": {
-        "zh": "我刚才是不是收到了一份赔礼……因为他的脑袋掉地上了？",
-        "en": "I think I just got an apology gift... because his head fell off?"
-      }
+        "zh": "我刚才是不是收到了一份赔礼……就因为他的脑袋掉地上了？",
+        "en": "Did I just get an apology gift... because his head fell off?"
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "我刚才是不是收到了一份赔礼……就因为他的脑袋掉地上了？",
+            "en": "Did I just get an apology gift... because his head fell off?"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "这对耳环的眼睛……怎么是凸出来的？好可爱，戴上试试！",
+            "en": "The eyes on these earrings stick out... So cute. Let's try them on!"
+          },
+          "actions": [
+            {
+              "type": "show_prop",
+              "asset": "npcs/bronze_earrings.png",
+              "label": {
+                "zh": "青铜纵目耳环",
+                "en": "Bronze Earrings"
+              },
+              "durationSec": 3.4
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "sxd_t1_4_goggle",
       "act": 1,
       "triggerTU": 3500,
       "effect": "goggle_awaken",
-      "durationSec": 24.0,
-      "title": { "zh": "T1.4 · 瞪眼苏醒", "en": "T1.4 · Goggle Awakens" },
+      "durationSec": 22.0,
+      "title": {
+        "zh": "T1.4 · 瞪眼苏醒",
+        "en": "T1.4 · Goggle Awakens"
+      },
       "bubble": {
-        "zh": "空气！阳光！在坑里埋了整整三千年啊！",
+        "zh": "空气！星光！在坑里埋了整整三千年啊！",
         "en": "AIR! LIGHT! Three thousand years in a PIT!"
       },
       "lines": [
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "popup": { "text": "BOING!", "shakePx": 6, "color": "#ffd24c" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "空气！阳光！在坑里埋了整整三千年啊！",
+            "zh": "空气！星光！在坑里埋了整整三千年啊！",
             "en": "AIR! LIGHT! Three thousand years in a PIT!"
-          }
+          },
+          "popup": {
+            "text": "BOING!",
+            "shakePx": 4,
+            "color": "#ffd24c"
+          },
+          "goggleExpr": 1
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "啊啊啊！一个头！好小的一个漂浮人头！",
-            "en": "AAAH! A head! A tiny floating head!"
+            "zh": "啊啊啊！好小的一个漂浮青铜人！",
+            "en": "AAAH! A tiny floating bronze guy!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "不好意思，是神圣的小头。远见者·瞪眼。",
-            "en": "Excuse me. A tiny, SACRED head. Goggle the Far-Seeing."
-          }
+            "zh": "不好意思，是神圣的青铜人。远见者·瞪眼。",
+            "en": "Excuse me. A tiny, SACRED bronze guy. Goggle the Far-Seeing."
+          },
+          "goggleExpr": 0
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "我叫朱妮。你是……我的耳环？",
             "en": "I'm Juni. Are you... my earrings?"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "我是你的翻译官、向导，也是你的装备升级。尖顶帽，降落姿势极差——从未来穿越来的女巫？",
-            "en": "I'm your translator, your guide, and frankly, your upgrade. Pointy hat, bad landing—witch from the future?"
-          }
+            "zh": "好好说话！是你成了伟大瞪眼先生的坐骑。另外，尖顶帽，你降落姿势极差。从未来穿越来的女巫？",
+            "en": "Watch your tone! YOU are now the noble steed of the Great Lord Goggle. Also, pointy hat, terrible landing. Witch from the future?"
+          },
+          "goggleExpr": 0
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "……你怎么知道的？",
             "en": "...How did you know?"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "你的鞋子上居然有鞋带。太野蛮了。",
             "en": "Your shoes have LACES. Barbaric."
+          },
+          "goggleExpr": 2
+        }
+      ]
+    },
+    {
+      "id": "sxd_t1_4b_goggle_banter",
+      "act": 1,
+      "triggerTU": 3900,
+      "effect": "bronze_dust",
+      "durationSec": 14.0,
+      "title": {
+        "zh": "T1.4b · 出林石阶斗嘴",
+        "en": "T1.4b · Outpost Banter"
+      },
+      "bubble": {
+        "zh": "你这小短腿走得比青铜乌龟还慢！",
+        "en": "You walk slower than a bronze tortoise!"
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "哎呀，三千年没见天日，吸一口竹林晚风简直神清气爽！",
+            "en": "Ah, three thousand years underground—one whiff of evening bamboo breeze feels glorious!"
+          },
+          "goggleExpr": 3
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "不过我说小女巫，你步子能不能迈大点？你这小短腿走得比青铜乌龟还慢。",
+            "en": "Say, little witch, could you take bigger steps? You walk slower than a bronze tortoise."
+          },
+          "goggleExpr": 2
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "喂！刚刚是谁自己悬在半空还坐顺风车的？！",
+            "en": "Hey! Who's the one hitching a free floating ride right next to my shoulder?!"
           }
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "咳咳，快看前面——灯火通明的就是古蜀夜市啦，走，带你听听本地人的八卦！",
+            "en": "Ahem—look ahead! Those glowing lanterns are the ancient Shu night market. Come on, let's eavesdrop on the locals!"
+          },
+          "goggleExpr": 1
         }
       ]
     },
@@ -469,148 +959,269 @@
       "act": 1,
       "triggerTU": 4300,
       "effect": "bronze_dust",
-      "durationSec": 18.0,
-      "title": { "zh": "T1.5 · 世界开启", "en": "T1.5 · The World Opens Up" },
+      "durationSec": 22.0,
+      "title": {
+        "zh": "T1.5 · 世界开启",
+        "en": "T1.5 · The World Opens Up"
+      },
       "bubble": {
         "zh": "我听懂他们在说什么了！",
         "en": "I can understand them!"
       },
       "lines": [
         {
-          "speaker": { "zh": "路人甲", "en": "Villager A" },
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "——我就跟他说，那不是山羊，那是我二舅——",
-            "en": "—and I said, that's not a goat, that's my UNCLE—"
+            "zh": "从现在起，我就是你的耳朵。人话、鸟话、锅碗瓢盆的话，统统包翻译。",
+            "en": "From now on, I'm your ears. People, birds, pots and pans. I translate it all."
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "路人甲",
+            "en": "Villager A"
+          },
+          "text": {
+            "zh": "——我就跟他说，那不是山羊，那是我二舅——",
+            "en": "—and I told him, that's not a goat, that's my UNCLE—"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "我听懂他们在说什么了！",
             "en": "I can understand them!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "不客气，小费请用赞美支付。",
             "en": "You're welcome. Tips accepted in compliments."
+          },
+          "goggleExpr": 0
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "嗨！这是你们的镇子吗？真棒！",
+            "en": "Hi! Is this your town? I love it!"
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "路人乙",
+            "en": "Villager B"
+          },
           "text": {
-            "zh": "嗨！你们镇子真棒！",
-            "en": "Hi! I love your town!"
+            "zh": "……她在跟自己的肩膀说话耶。",
+            "en": "...She's talking to her own shoulder."
           }
         },
         {
-          "speaker": { "zh": "路人乙", "en": "Villager B" },
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "……她又在跟自己的肩膀说话了。",
-            "en": "...She's talking to her shoulder again."
-          }
+            "zh": "忘了说，除了你，谁都看不见我。祝你在这儿的社交生活愉快。",
+            "en": "Forgot to mention: nobody can see me but you. Good luck with your social life."
+          },
+          "goggleExpr": 3
         }
       ]
     },
     {
       "id": "sxd_t2_1_quest_hook",
       "act": 1,
-      "triggerTU": 4850,
+      "triggerTU": 4520,
       "effect": "bronze_dust",
-      "durationSec": 18.0,
-      "title": { "zh": "T2.1 · 神树线索", "en": "T2.1 · The Quest Hook" },
+      "durationSec": 20.0,
+      "title": {
+        "zh": "T2.1 · 神树线索",
+        "en": "T2.1 · The Quest Hook"
+      },
       "bubble": {
-        "zh": "哇哦，远处那棵巨大的青铜神树是什么？",
-        "en": "Whoa. What is THAT giant bronze tree in the distance?"
+        "zh": "想找回魔力？听说山谷深处有棵通天的青铜神树。",
+        "en": "Want your magic back? There's a giant Sacred Bronze Tree deeper in the valley."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "哇哦，远处那棵巨大的青铜神树是什么？",
-            "en": "Whoa. What is THAT giant bronze tree in the distance?"
+            "zh": "想找回魔力？听说山谷深处有棵通天的青铜神树。",
+            "en": "Want your magic back? There's a giant Sacred Bronze Tree deeper in the valley."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "青铜神树。山谷里最古老的存在。甚至比我还老，真没礼貌。",
-            "en": "The Sacred Tree. Oldest thing in the valley. Older than ME, which is rude."
-          }
+            "zh": "它是山谷里最古老的存在。甚至比我还老，真没礼貌。",
+            "en": "It's the oldest thing in the valley. Older than ME, which is rude."
+          },
+          "goggleExpr": 2
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "它知晓一切落入这片山谷的事物，包括你。但它只跟佩戴祭祀面具的人交谈。",
-            "en": "It knows everything that's ever fallen here. Including you. But it only speaks to those wearing a sacred mask."
+            "en": "It knows everything that's ever fallen into this valley, including you. But it only speaks to those wearing a sacred mask."
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "小菜一碟，我去买一个！",
-            "en": "Easy. I'll buy one!"
+            "zh": "知晓一切？那它一定知道我的魔力去哪儿了！",
+            "en": "Everything? Then it must know where my magic went!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "面具？就前面集市卖的那种面具？好呀！我去买一个！",
+            "en": "A mask? Like the ones at the market up ahead? Okay! I'll go buy one!"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "……用什么买，请问？",
             "en": "...With what, exactly?"
-          }
+          },
+          "goggleExpr": 2
         }
       ]
     },
     {
       "id": "sxd_t2_2_mask_stall",
       "act": 1,
-      "triggerTU": 5350,
+      "triggerTU": 4730,
       "effect": "bronze_dust",
-      "durationSec": 18.0,
-      "title": { "zh": "T2.2 · 面具货摊", "en": "T2.2 · The Mask Stall" },
+      "durationSec": 22.0,
+      "title": {
+        "zh": "T2.2 · 面具货摊",
+        "en": "T2.2 · The Mask Stall"
+      },
       "bubble": {
-        "zh": "卖面具喽！祭祀款、节日款、“今天不在家”款！",
-        "en": "Masks! Ceremonial, festival, \"I'm-not-home\" masks!"
+        "zh": "好眼光，承惠四十枚海贝。",
+        "en": "Excellent taste. That'll be forty cowries."
       },
       "lines": [
         {
-          "speaker": { "zh": "洛大婶", "en": "Auntie Lo" },
+          "speaker": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
           "text": {
             "zh": "卖面具喽！祭祀款、节日款、“今天不在家”款！",
-            "en": "Masks! Ceremonial, festival, \"I'm-not-home\" masks!"
-          }
+            "en": "Masks! Ceremonial, festival, and \"I'm-not-home\" masks!"
+          },
+          "actions": [
+            {
+              "type": "set_back_view",
+              "active": true
+            }
+          ]
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "请给我来一个能跟神树说话的祭祀面具！",
             "en": "One sacred tree-talking mask, please!"
           }
         },
         {
-          "speaker": { "zh": "洛大婶", "en": "Auntie Lo" },
+          "speaker": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
           "text": {
             "zh": "好眼光，承惠四十枚海贝。",
             "en": "Excellent taste. That'll be forty cowries."
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "（小声）海贝？",
+            "en": "(whispering) Cowries?"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "（小声）贝壳，就是钱。你懂的，钱。",
+            "en": "(whispering) Shells. Money. You know... MONEY."
+          },
+          "goggleExpr": 2
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "我有……一根发圈……半块燕麦能量棒……还有一张小票。",
             "en": "I have... a hair tie... half a granola bar... and a receipt."
           }
         },
         {
-          "speaker": { "zh": "洛大婶", "en": "Auntie Lo" },
+          "speaker": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
           "text": {
-            "zh": "……这是啥？树皮吗？",
-            "en": "...What is this? Tree bark?"
+            "zh": "（闻了闻能量棒）……这是啥？树皮吗？",
+            "en": "(sniffs the granola bar) ...What is this? Tree bark?"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
+          "text": {
+            "zh": "没钱就赶快走开！别挡着我做生意！",
+            "en": "No money? Then shoo! Don't block my stall!"
           }
         }
       ]
@@ -621,49 +1232,67 @@
       "triggerTU": 5850,
       "effect": "bronze_dust",
       "durationSec": 18.0,
-      "title": { "zh": "T2.3 · 吐槽大会", "en": "T2.3 · The Roast" },
+      "title": {
+        "zh": "T2.3 · 吐槽大会",
+        "en": "T2.3 · The Roast"
+      },
       "bubble": {
         "zh": "没钱又不会飞的女巫。你现在本质上就是一顶长了腿的帽子。",
         "en": "A witch with no money and no flight. You're basically a hat with legs."
       },
       "lines": [
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "让我理一理逻辑。你从天上掉下来，魔力全失，穿越到青铜时代兜里连一分钱都没带。",
-            "en": "Let me get this straight. You fell out of the sky, lost your magic, and came to the Bronze Age with ZERO dollars."
-          }
+            "zh": "让我理一理逻辑。你从天上掉下来，魔力全失，穿越到青铜时代，兜里连一分钱都没带。",
+            "en": "Let me get this straight. You fell out of the sky, lost your magic, and came to the Bronze Age without a single penny."
+          },
+          "goggleExpr": 2
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "我又不是故意穿越到青铜时代的！",
             "en": "I didn't PLAN to come to the Bronze Age!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "没钱又不会飞的女巫。你现在本质上就是一顶长了腿的帽子。",
             "en": "A witch with no money and no flight. You're basically a hat with legs."
-          }
+          },
+          "goggleExpr": 3
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "那你本质上就是个长了嘴的门把手！",
-            "en": "You're basically a doorknob with opinions."
+            "en": "And you're basically a doorknob with a big mouth!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "……你竟敢这么说我。算了，我知道哪儿能搞到钱。",
-            "en": "...How DARE you. Fine. I know where you can earn some."
-          }
+            "zh": "（纵目“嗖”地缩回去）……你竟敢这么说我。算了，我知道哪儿能搞到钱。",
+            "en": "(eye-stalks retract in shock) ...How DARE you. Fine. I know where you can earn some."
+          },
+          "goggleExpr": 2
         }
       ]
     },
@@ -672,248 +1301,243 @@
       "act": 1,
       "triggerTU": 6450,
       "effect": "bronze_dust",
-      "durationSec": 12.0,
-      "title": { "zh": "T2.4 · 演武场悬赏", "en": "T2.4 · The Arena Hook" },
+      "durationSec": 15.0,
+      "title": {
+        "zh": "T2.4 · 演武场悬赏",
+        "en": "T2.4 · The Arena Hook"
+      },
       "bubble": {
-        "zh": "今晚！演武场！挑战卫冕冠军大巴！胜者独吞全部赏金，还能高举黄金权杖！",
-        "en": "Tonight! The Arena! Face the champion, Big Ba! Winner takes the purse AND holds the Golden Scepter!"
+        "zh": "去演武场打败大巴，就能赢一大笔钱！",
+        "en": "Beat Big Ba at the Arena and you'll win a fortune!"
       },
       "lines": [
         {
-          "speaker": { "zh": "报幕人", "en": "Crier" },
+          "speaker": {
+            "zh": "报幕人",
+            "en": "Crier"
+          },
           "text": {
-            "zh": "今晚！演武场！挑战卫冕冠军大巴！胜者独吞全部赏金，还能高举黄金权杖！",
-            "en": "Tonight! The Arena! Face the champion, Big Ba! Winner takes the purse AND holds the Golden Scepter!"
+            "zh": "今晚！演武场！挑战卫冕冠军大巴，胜者独吞全部海贝赏金！",
+            "en": "Tonight! The Arena! Challenge champion Big Ba—winner takes the whole cowrie purse!"
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "我怎么打得过冠军，我只剩一招迷你火球术了——而且一天只能用一次！",
-            "en": "I can't fight a champion. I barely have one tiny fireball left—and only once a day!"
+            "zh": "听到了吗？打败大巴就能赢一大笔钱，买祭祀面具绰绰有余！",
+            "en": "Hear that? Beat Big Ba and you'll win a fortune—more than enough for the sacred mask!"
+          },
+          "goggleExpr": 1
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "可是……我现在所有魔法好像都失效了，只会最基础的小火球术……",
+            "en": "But... it feels like all my magic stopped working. All I can cast is the most basic little fireball..."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "再小那也是火。走吧！",
-            "en": "Tiny's still fire. Let's go."
-          }
-        }
-      ]
-    },
-    {
-      "id": "sxd_t3_1_arena_scepter",
-      "act": 1,
-      "triggerTU": 7150,
-      "effect": "bronze_dust",
-      "durationSec": 12.0,
-      "title": { "zh": "T3.1 · 演武场与黄金权杖", "en": "T3.1 · Arena Entrance & Golden Scepter" },
-      "bubble": {
-        "zh": "瞻仰吧，黄金权杖。纯金包覆，刻着鱼、鸟、箭和微笑人头，古代版表情包。",
-        "en": "Behold, the Golden Scepter. Pure gold, engraved with fish, birds, arrows, and smiling heads. Ancient emoji."
-      },
-      "lines": [
-        {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
-          "text": {
-            "zh": "瞻仰吧，黄金权杖。纯金包覆，刻着鱼、鸟、箭和微笑人头，古代版表情包。",
-            "en": "Behold, the Golden Scepter. Pure gold, engraved with fish, birds, arrows, and smiling heads. Ancient emoji."
-          }
-        },
-        {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
-          "text": {
-            "zh": "这代表什么意思？",
-            "en": "What does it mean?"
-          }
-        },
-        {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
-          "text": {
-            "zh": "呃，代表权力与威严。大概吧。听着，我无所不知，只是恰好不知道这个而已。",
-            "en": "Uh, power and authority. Probably. Look, I know EVERYTHING, I just don't know THAT."
-          }
+            "zh": "那没办法，去试试吧。看你这么好看，大巴应该不会把你打死的。",
+            "en": "Well, no choice then—give it a shot. Looking this cute, Big Ba probably won't beat you to death."
+          },
+          "goggleExpr": 3
         }
       ]
     },
     {
       "id": "sxd_t3_2_meet_big_ba",
       "act": 1,
-      "triggerTU": 7650,
-      "effect": "bronze_dust",
-      "durationSec": 16.0,
-      "title": { "zh": "T3.2 · 挑战冠军大巴", "en": "T3.2 · Meet Big Ba" },
-      "bubble": {
-        "zh": "何人敢战？！……等等，你还没我的斧头高。",
-        "en": "WHO DARES?! ...Wait. You're shorter than my axe."
-      },
-      "lines": [
-        {
-          "speaker": { "zh": "大巴", "en": "Big Ba" },
-          "popup": { "text": "THOOM!", "shakePx": 6, "color": "#ff9e4a" },
-          "text": {
-            "zh": "何人敢战？！……等等，你还没我的斧头高。",
-            "en": "WHO DARES?! ...Wait. You're shorter than my axe."
-          }
-        },
-        {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
-          "text": {
-            "zh": "开局不错，他被你震慑住了。",
-            "en": "Good start. He's intimidated."
-          }
-        },
-        {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
-          "text": {
-            "zh": "他明明一点都没被震慑住！",
-            "en": "He is NOT intimidated!"
-          }
-        },
-        {
-          "speaker": { "zh": "大巴", "en": "Big Ba" },
-          "text": {
-            "zh": "天外来客小丫头！我会温柔一点的。",
-            "en": "Little sky-girl! I will be GENTLE."
-          }
-        }
-      ]
-    },
-    {
-      "id": "sxd_t3_3_dodge",
-      "act": 1,
-      "triggerTU": 8100,
-      "effect": "bronze_dust",
-      "durationSec": 12.0,
-      "title": { "zh": "T3.3 · 闪避集锦", "en": "T3.3 · Dodge Montage" },
-      "bubble": {
-        "zh": "往左！不对，是你的左边！另一个左边！",
-        "en": "LEFT! No, YOUR left! THE OTHER LEFT!"
-      },
-      "lines": [
-        {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
-          "text": {
-            "zh": "往左！不对，是你的左边！另一个左边！",
-            "en": "LEFT! No, YOUR left! THE OTHER LEFT!"
-          }
-        },
-        {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
-          "text": {
-            "zh": "我撑不住了！",
-            "en": "I can't keep this up!"
-          }
-        },
-        {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
-          "text": {
-            "zh": "那就点蜡烛吧，小女巫！",
-            "en": "Then light the candle, witch!"
-          }
-        }
-      ]
-    },
-    {
-      "id": "sxd_t3_4_mini_fireball",
-      "act": 1,
-      "triggerTU": 8550,
+      "triggerTU": 8200,
       "effect": "mini_fireball_ko",
-      "unlockSkill": {
-        "id": "mini_fireball",
-        "name": { "zh": "迷你火球术", "en": "Mini Fireball" }
-      },
       "durationSec": 16.0,
-      "title": { "zh": "T3.4 · 迷你火球术", "en": "T3.4 · THE MINI FIREBALL" },
+      "videoFrames": {
+        "dir": "assets/zone1/video_frames/arena",
+        "fps": 12,
+        "onlyIfRealFrames": true,
+        "introTitle": {
+          "zh": "演武场决战",
+          "en": "ARENA DUEL"
+        },
+        "introSub": {
+          "zh": "朱妮 vs 卫冕冠军·大巴",
+          "en": "Juni vs. Champion Big Ba"
+        },
+        "outroTitle": {
+          "zh": "胜负已分",
+          "en": "VICTORY"
+        },
+        "outroSub": {
+          "zh": "天女获胜！大巴晕倒在演武场……",
+          "en": "The Sky-Girl wins! Big Ba is knocked out..."
+        },
+        "slowMoWindows": [
+          {
+            "startFrame": 18,
+            "endFrame": 38,
+            "speed": 0.56,
+            "zoom": 1.04
+          },
+          {
+            "startFrame": 124,
+            "endFrame": 154,
+            "speed": 0.38,
+            "zoom": 1.09,
+            "popupFrame": 136,
+            "popupText": "BONNNNNNNNNG!"
+          },
+          {
+            "startFrame": 164,
+            "endFrame": 182,
+            "speed": 0.62,
+            "zoom": 1.04
+          }
+        ]
+      },
+      "title": {
+        "zh": "T3.2 · 演武场决战大巴",
+        "en": "T3.2 · Arena Duel with Big Ba"
+      },
       "bubble": {
-        "zh": "……他脑袋上顶着的根本就是一口大钟。",
-        "en": "...He was wearing a BELL on his HEAD."
+        "zh": "请问，打赢你就可以获得海贝吗？",
+        "en": "Excuse me—if I beat you, can I win cowrie shells?"
       },
       "lines": [
         {
-          "speaker": { "zh": "大巴", "en": "Big Ba" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "哈哈！就这李子大小的小火球？！这简直是颗小零食！",
-            "en": "HA! That tiny plum fireball is it?! That's a SNACK!"
+            "zh": "请问……打赢你就可以获得海贝吗？",
+            "en": "Excuse me... if I beat you, can I really win cowrie shells?"
+          },
+          "actions": [
+            {
+              "type": "set_back_view",
+              "active": true
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "大巴",
+            "en": "Big Ba"
+          },
+          "text": {
+            "zh": "哈哈！天外来客小丫头，只要你能赢过我大巴，这袋 50 枚海贝全归你！",
+            "en": "Ha! Little sky-girl, if you can beat Big Ba, this whole purse of 50 cowries is all yours!"
+          },
+          "popup": {
+            "text": "THOOM!",
+            "shakePx": 7,
+            "color": "#ff8b3d"
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "拜托管用，拜托管用。",
-            "en": "Please work. Please work."
+            "zh": "……好吧，那就开始吧！",
+            "en": "...Alright. Let's begin!"
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "……他脑袋上顶着的根本就是一口大钟。",
+            "zh": "……他脑袋上顶着的，根本就是一口大钟。",
             "en": "...He was wearing a BELL on his HEAD."
-          }
-        },
-        {
-          "speaker": { "zh": "围观群众", "en": "Crowd" },
-          "text": {
-            "zh": "天女！天女！天女！",
-            "en": "SKY-GIRL! SKY-GIRL!"
-          }
+          },
+          "goggleExpr": 1
         }
       ]
     },
     {
       "id": "sxd_t3_5_collapse_prize",
       "act": 1,
-      "triggerTU": 8950,
+      "triggerTU": 8480,
       "effect": "noodle_collapse",
       "durationSec": 18.0,
-      "title": { "zh": "T3.5 · 面条瘫软与赏金", "en": "T3.5 · The Collapse & Prize" },
+      "title": {
+        "zh": "T3.5 · 面条瘫软与海贝赏金",
+        "en": "T3.5 · The Collapse & Cowrie Prize"
+      },
       "bubble": {
         "zh": "……我赢了吗？",
-        "en": "...I won?"
+        "en": "...Did I win?"
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "……我赢了吗？",
-            "en": "...I won?"
-          }
+            "zh": "（腿软瘫着）……我赢了吗？",
+            "en": "(noodle-legged) ...Did I win?"
+          },
+          "actions": [
+            {
+              "type": "set_traveler_variant",
+              "variant": "exhausted"
+            }
+          ]
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "朱妮？朱妮！还活着就眨两下眼。……啧，真爱演。快起来，咱们发财了。",
-            "en": "Juni? JUNI. Blink twice if you're alive. ...Ugh, dramatic. Get up, we're rich."
-          }
+            "en": "Juni? JUNI. Blink twice if you're alive. ...Ugh, so dramatic. Get up, we're rich."
+          },
+          "goggleExpr": 2
         },
         {
-          "speaker": { "zh": "大巴", "en": "Big Ba" },
+          "speaker": {
+            "zh": "大巴",
+            "en": "Big Ba"
+          },
           "text": {
-            "zh": "天外来客小丫头，大巴服气！今晚黄金权杖属于你！",
-            "en": "Little sky-girl, Ba respects! Hold the Golden Scepter tonight!"
-          }
+            "zh": "天外来客小丫头，大巴服气！这 50 枚海贝赏金归你了！",
+            "en": "Little sky-girl, Ba respects you! These 50 cowrie shells are yours!"
+          },
+          "actions": [
+            {
+              "type": "show_prop",
+              "asset": "npcs/prop_cowrie_pouch.png",
+              "label": {
+                "zh": "50 枚海贝赏金",
+                "en": "50 Cowrie Shells"
+              },
+              "durationSec": 3.4
+            }
+          ]
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "太重了——我能不能只拿海贝赏金就行？",
-            "en": "It's so heavy—can I just take the cowrie shells?"
-          }
-        },
-        {
-          "speaker": { "zh": "大巴", "en": "Big Ba" },
-          "text": {
-            "zh": "哈哈！聪明！黄金沉甸甸，海贝轻飘飘！",
-            "en": "Ha! Wise. Gold is heavy. Shells are light!"
+            "zh": "谢谢大巴……这下够回集市买祭祀面具啦！",
+            "en": "Thank you, Big Ba... Now I can head back to the market for that sacred mask!"
           }
         }
       ]
@@ -923,26 +1547,55 @@
       "act": 1,
       "triggerTU": 9450,
       "effect": "bronze_dust",
-      "durationSec": 9.0,
-      "title": { "zh": "T4.1 · 凯旋折返", "en": "T4.1 · The Walk Back" },
+      "durationSec": 14.0,
+      "title": {
+        "zh": "T4.1 · 凯旋折返",
+        "en": "T4.1 · The Walk Back"
+      },
       "bubble": {
-        "zh": "大家都在跟我挥手呢！小瞪，你刚才是不是担心我了？",
-        "en": "People are waving at me! Gogs, were you worried back there?"
+        "zh": "有钱了！回集市，买面具！……就是腿还是面条。",
+        "en": "We're rich! Back to the market for that mask! ...My legs are still noodles, though."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "大家都在跟我挥手呢！小瞪，你刚才是不是担心我了？",
-            "en": "People are waving at me! Gogs, were you worried back there?"
+            "zh": "有钱了！回集市，买面具！……就是腿还是面条。",
+            "en": "We're rich! Back to the market for that mask! ...My legs are still noodles, though."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "我是嫌烦！演武场风沙迷眼了，千万别告诉任何人。",
-            "en": "I was ANNOYED. Arena dust got in my eyes. Do NOT tell anyone."
+            "zh": "大家都在跟我挥手呢！小瞪，你刚才是不是担心我了？",
+            "en": "Everyone's waving at me! Gogs, were you worried back there?"
+          }
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "我那是嫌烦！演武场风沙迷了眼而已，千万别告诉任何人。",
+            "en": "I was ANNOYED! Arena dust got in my eyes, that's all. Do NOT tell anyone."
+          },
+          "goggleExpr": 2
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "你的纵目刚才眨了大概十二下哦。",
+            "en": "Your eye-stalks blinked like twelve times, you know."
           }
         }
       ]
@@ -952,41 +1605,97 @@
       "act": 1,
       "triggerTU": 10100,
       "effect": "bronze_dust",
-      "durationSec": 15.0,
-      "title": { "zh": "T4.2 · 买下祭祀面具", "en": "T4.2 · Buying the Mask" },
+      "durationSec": 18.0,
+      "title": {
+        "zh": "T4.2 · 买下祭祀面具",
+        "en": "T4.2 · Buying the Mask"
+      },
       "bubble": {
         "zh": "这不是敲钟小英雄吗！算你三十五枚海贝，英雄折扣价！",
-        "en": "The Bell-Ringer herself! Thirty-five cowries—hero discount!"
+        "en": "If it isn't the little Bell-Ringer! Thirty-five cowries, hero discount!"
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "来一顶祭祀面具，谢谢。",
-            "en": "One sacred mask, please."
-          }
+            "zh": "（把海贝袋“哗啦”拍在摊上）来一顶祭祀面具，谢谢。",
+            "en": "(slams the cowrie pouch down) One sacred mask, please."
+          },
+          "actions": [
+            {
+              "type": "set_traveler_variant",
+              "variant": "twig"
+            },
+            {
+              "type": "set_back_view",
+              "active": true
+            },
+            {
+              "type": "show_prop",
+              "asset": "npcs/prop_cowrie_pouch.png",
+              "label": {
+                "zh": "支付三十五枚海贝",
+                "en": "35 Cowries"
+              },
+              "durationSec": 2.8
+            }
+          ]
         },
         {
-          "speaker": { "zh": "洛大婶", "en": "Auntie Lo" },
+          "speaker": {
+            "zh": "洛大婶",
+            "en": "Auntie Lo"
+          },
           "text": {
-            "zh": "这不是敲钟小英雄吗！算你三十五枚海贝，英雄折扣价！",
-            "en": "The Bell-Ringer herself! Thirty-five cowries—hero discount!"
-          }
+            "zh": "这不是敲钟小英雄吗！那声“咣”我在这儿都听见了！算你三十五枚海贝，英雄折扣价！",
+            "en": "If it isn't the little Bell-Ringer! I heard that BONG from here! Thirty-five cowries, hero discount!"
+          },
+          "actions": [
+            {
+              "type": "show_prop",
+              "asset": "npcs/prop_sacred_mask.png",
+              "label": {
+                "zh": "金箔祭祀面具",
+                "en": "Sacred Mask"
+              },
+              "durationSec": 3.4
+            }
+          ]
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "……它的耳朵比我的小。",
             "en": "...Its ears are smaller than mine."
+          },
+          "goggleExpr": 2
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "全天下所有东西的耳朵都比你的小。",
+            "en": "Everything's ears are smaller than yours."
           }
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "全天下所有东西的耳朵都比你的小。",
-            "en": "Everyone's ears are smaller than yours."
-          }
+            "zh": "（得意）……这倒是。走吧，去神树那儿，顺路带你逛逛。",
+            "en": "(flattered) ...Fair. Come on, to the Tree. I'll give you the tour on the way."
+          },
+          "goggleExpr": 0
         }
       ]
     },
@@ -995,42 +1704,62 @@
       "act": 1,
       "triggerTU": 10600,
       "effect": "bronze_dust",
-      "durationSec": 15.0,
-      "title": { "zh": "T4.3 · 青铜大立人像", "en": "T4.3 · The Standing Figure Statue" },
+      "durationSec": 14.0,
+      "title": {
+        "zh": "T4.3 · 青铜大立人像",
+        "en": "T4.3 · The Standing Figure Statue"
+      },
       "bubble": {
-        "zh": "那个高个子青铜雕像环形手里拿的是什么？",
-        "en": "What's that tall statue holding in his ring-shaped hands?"
+        "zh": "……其实是个三明治。",
+        "en": "...It was a sandwich."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "那个高个子青铜雕像环形手里拿的是什么？",
-            "en": "What's that tall statue holding in his ring-shaped hands?"
-          }
+            "en": "What's that tall bronze statue holding in his ring-shaped hands?"
+          },
+          "actions": [
+            {
+              "type": "set_back_view",
+              "active": true
+            }
+          ]
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "整整三千年没人知道，学者们天天为此吵架。",
-            "en": "Nobody knows for three thousand years. Scholars still fight about it."
+            "en": "Nobody's known for three thousand years. Scholars argue about it every day."
           }
         },
         {
-          "speaker": { "zh": "青铜大立人", "en": "Statue" },
+          "speaker": {
+            "zh": "青铜大立人",
+            "en": "Statue"
+          },
           "text": {
             "zh": "……其实是个三明治。",
             "en": "...It was a sandwich."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "绝不可能是三明治！",
             "en": "IT WAS NOT A SANDWICH."
-          }
+          },
+          "goggleExpr": 1
         }
       ]
     },
@@ -1039,41 +1768,62 @@
       "act": 1,
       "triggerTU": 11100,
       "effect": "bronze_dust",
-      "durationSec": 15.0,
-      "title": { "zh": "T4.4 · 半张黄金面具", "en": "T4.4 · The Half-Gold Mask Vendor" },
+      "durationSec": 14.0,
+      "title": {
+        "zh": "T4.4 · 半张黄金面具",
+        "en": "T4.4 · The Half-Gold Mask Vendor"
+      },
       "bubble": {
         "zh": "黄金面具！超级华丽！半价出售！",
-        "en": "Gold mask! Very fancy! Half-price!"
+        "en": "Gold mask! Super fancy! Half-price!"
       },
       "lines": [
         {
-          "speaker": { "zh": "金师傅", "en": "Master Jin" },
+          "speaker": {
+            "zh": "金师傅",
+            "en": "Master Jin"
+          },
           "text": {
             "zh": "黄金面具！超级华丽！半价出售！",
-            "en": "Gold mask! Very fancy! Half-price!"
-          }
+            "en": "Gold mask! Super fancy! Half-price!"
+          },
+          "actions": [
+            {
+              "type": "set_back_view",
+              "active": true
+            }
+          ]
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
             "zh": "它只遮得住半张脸啊。",
             "en": "It only covers half a face."
           }
         },
         {
-          "speaker": { "zh": "金师傅", "en": "Master Jin" },
+          "speaker": {
+            "zh": "金师傅",
+            "en": "Master Jin"
+          },
           "text": {
             "zh": "对呀，所以半价。",
-            "en": "Yes. Half-price."
+            "en": "Exactly. Half-price."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 2,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "……我讨厌自己竟然觉得这逻辑无懈可击。",
-            "en": "...I hate how much I respect that."
-          }
+            "en": "...I hate that I find that logic flawless."
+          },
+          "goggleExpr": 2
         }
       ]
     },
@@ -1082,34 +1832,72 @@
       "act": 1,
       "triggerTU": 11600,
       "effect": "bronze_dust",
-      "durationSec": 12.0,
-      "title": { "zh": "T4.5 · 玉琮哲学家", "en": "T4.5 · The Jade Cong Philosopher" },
+      "durationSec": 16.0,
+      "title": {
+        "zh": "T4.5 · 玉琮哲学家",
+        "en": "T4.5 · The Jade Cong Philosopher"
+      },
       "bubble": {
-        "zh": "外方内圆，这代表老夫是个性格复杂的人。",
-        "en": "Square outside. Round inside. It means I'm COMPLEX, young lady."
+        "zh": "哈哈，我喜欢这儿的石头！",
+        "en": "Ha! I like the rocks around here."
       },
       "lines": [
         {
-          "speaker": { "zh": "老者", "en": "Old Man" },
+          "speaker": {
+            "zh": "老者",
+            "en": "Old Man"
+          },
           "text": {
-            "zh": "外方内圆，这代表老夫是个性格复杂的人。",
-            "en": "Square outside. Round inside. It means I'm COMPLEX, young lady."
+            "zh": "小姑娘，外方内圆，知道这代表什么吗？",
+            "en": "Young lady. Square outside, round inside. Know what that means?"
+          },
+          "actions": [
+            {
+              "type": "set_back_view",
+              "active": true
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "呃……天圆地方？",
+            "en": "Uh... round sky, square earth?"
           }
         },
         {
-          "speaker": { "zh": "玉琮", "en": "Jade Cong" },
+          "speaker": {
+            "zh": "老者",
+            "en": "Old Man"
+          },
+          "text": {
+            "zh": "错！这代表老夫是个性格复杂的人。",
+            "en": "Wrong! It means I'm a COMPLEX man."
+          }
+        },
+        {
+          "speaker": {
+            "zh": "玉琮",
+            "en": "Jade Cong"
+          },
           "text": {
             "zh": "他逢人就这么吹牛，其实他从里到外都方得要命。",
-            "en": "He says that about everyone. He's square all the way through."
+            "en": "He brags like that to everyone. He's square all the way through."
           }
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
             "zh": "哈哈，我喜欢这儿的石头！",
-            "en": "Oh, I like the rocks here."
-          }
+            "en": "Ha! I like the rocks around here."
+          },
+          "goggleExpr": 3
         }
       ]
     },
@@ -1118,27 +1906,44 @@
       "act": 1,
       "triggerTU": 12650,
       "effect": "bronze_dust",
-      "durationSec": 9.0,
-      "title": { "zh": "T5.1 · 走近神树", "en": "T5.1 · Approach" },
+      "durationSec": 7.0,
+      "actions": [
+        {
+          "type": "set_tree_lit",
+          "lit": false
+        }
+      ],
+      "title": {
+        "zh": "T5.1 · 走近神树",
+        "en": "T5.1 · Approach"
+      },
       "bubble": {
-        "zh": "走近了看……比刚才还要巨大。",
-        "en": "It's... so much bigger up close."
+        "zh": "走近了看……它好像真的在等我。",
+        "en": "Up close... it feels like it's been waiting for me."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "走近了看……比刚才还要巨大。",
-            "en": "It's... so much bigger up close."
-          }
+            "zh": "走近了看……它好像真的在等我。",
+            "en": "Up close... it feels like it's been waiting for me."
+          },
+          "durationSec": 3.0
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 0,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "戴上面具，礼貌点——它比古老还要古老。",
-            "en": "Put on the mask. And be polite—it's older than old."
-          }
+            "zh": "戴上面具吧，小女巫——它比古老还要古老，记得礼貌点。",
+            "en": "Mask on, little witch—it's older than old, so be polite."
+          },
+          "durationSec": 3.4,
+          "goggleExpr": 2
         }
       ]
     },
@@ -1147,33 +1952,54 @@
       "act": 1,
       "triggerTU": 13350,
       "effect": "bronze_dust",
-      "durationSec": 12.0,
-      "title": { "zh": "T5.2 · 戴上面具", "en": "T5.2 · The Mask Goes On" },
+      "durationSec": 10.5,
+      "actions": [
+        {
+          "type": "set_traveler_variant",
+          "variant": "mask"
+        }
+      ],
+      "title": {
+        "zh": "T5.2 · 戴上面具与试炼真相",
+        "en": "T5.2 · The Mask & The Trial"
+      },
       "bubble": {
-        "zh": "小火苗，你坠落得很远。",
-        "en": "Little flame. You fell far."
+        "zh": "小火苗，你坠落得很远——但这不是意外。",
+        "en": "Little flame, you fell far—yet it was no accident."
       },
       "lines": [
         {
-          "speaker": { "zh": "青铜神树", "en": "Sacred Tree" },
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "小火苗，你坠落得很远。",
-            "en": "Little flame. You fell far."
-          }
+            "zh": "小火苗，你坠落得很远——但这不是意外。",
+            "en": "Little flame, you fell far—yet it was no accident."
+          },
+          "durationSec": 3.2
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "我失去了魔力，不知道怎么才能找回来。",
-            "en": "I lost my magic. I don't know how to get it back."
-          }
+            "zh": "不是意外？可我的魔力全失灵了，连扫帚都缩成了竹枝……",
+            "en": "No accident? My magic stopped working—even my broom shrank into a twig..."
+          },
+          "durationSec": 3.4
         },
         {
-          "speaker": { "zh": "青铜神树", "en": "Sacred Tree" },
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "并未失去，只是沉睡。就像我的九只神鸟一样。",
-            "en": "Not lost. Asleep. Like my nine sun-birds."
-          }
+            "zh": "你的魔力并未消失，而是被古蜀结界暂封——因为女巫一族的「成人试炼」已经开启。",
+            "en": "Your magic is not lost. Ancient Shu sealed it—because your coven's Rite of Passage has begun."
+          },
+          "durationSec": 3.8
         }
       ]
     },
@@ -1182,26 +2008,48 @@
       "act": 1,
       "triggerTU": 13900,
       "effect": "bronze_dust",
-      "durationSec": 10.0,
-      "title": { "zh": "T5.3 · 十日神鸟传说", "en": "T5.3 · The Legend Vision" },
+      "durationSec": 7.2,
+      "actions": [
+        {
+          "type": "show_cg",
+          "asset": "cg/vision_ten_suns.png",
+          "fallbackTitle": {
+            "zh": "金色剪纸幻象 · 十日神鸟",
+            "en": "Golden Paper-Cut Vision · Ten Sun-Birds"
+          },
+          "fadeSec": 0.55
+        }
+      ],
+      "title": {
+        "zh": "T5.3 · 十日神鸟传说",
+        "en": "T5.3 · The Legend of Ten Suns"
+      },
       "bubble": {
-        "zh": "很久以前，枝头住着十个太阳。每日一只神鸟巡游，九只休憩。力量懂得分享与休憩，便是古老法则。",
-        "en": "Long ago, ten suns lived in my branches. Each day, one bird flew while nine rested. Power shared, power rested."
+        "zh": "三千年前，十只太阳神鸟栖于我枝头。",
+        "en": "Three thousand years ago, ten sun-birds nested in my branches."
       },
       "lines": [
         {
-          "speaker": { "zh": "青铜神树", "en": "Sacred Tree" },
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "很久以前，枝头住着十个太阳。每日一只神鸟巡游，九只休憩。力量懂得分享与休憩，便是古老法则。",
-            "en": "Long ago, ten suns lived in my branches. Each day, one bird flew while nine rested. Power shared, power rested."
-          }
+            "zh": "三千年前，十只太阳神鸟栖于我枝头，每日一鸟巡天、九鸟休憩——却因烈焰失控，天地几近焦土。",
+            "en": "Three thousand years ago, ten sun-birds nested in my branches—taking turns across the sky, until wild flames nearly scorched the earth."
+          },
+          "durationSec": 4.0
         },
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "轮流上岗……这样谁都不会太累。",
-            "en": "Taking turns... so no one gets too tired."
-          }
+            "zh": "那后来呢？是谁平息了那场烈焰？",
+            "en": "What happened next? Who calmed the wildfire?"
+          },
+          "durationSec": 2.8
         }
       ]
     },
@@ -1210,34 +2058,60 @@
       "act": 1,
       "triggerTU": 14400,
       "effect": "bronze_dust",
-      "durationSec": 14.0,
-      "title": { "zh": "T5.4 · 血脉启示", "en": "T5.4 · The Bloodline Reveal" },
+      "durationSec": 11.2,
+      "actions": [
+        {
+          "type": "show_cg",
+          "asset": "cg/vision_ancestor_witch.png",
+          "fallbackTitle": {
+            "zh": "金色剪纸幻象 · 先祖女巫立约",
+            "en": "Golden Paper-Cut Vision · The Ancestor's Pact"
+          },
+          "fadeSec": 0.55
+        }
+      ],
+      "title": {
+        "zh": "T5.4 · 女巫先祖与古蜀之约",
+        "en": "T5.4 · The Coven's Pact"
+      },
       "bubble": {
-        "zh": "等等——幻象里那个戴尖顶帽的女巫跟我一样，她在你枝头留下了一缕小火种！",
-        "en": "Wait—in this vision, that's a witch like me leaving a small fireball on your branch!"
+        "zh": "是你的先祖女巫，以本命星火安抚了九只神鸟。",
+        "en": "Your ancestor witch lulled the nine sun-birds to sleep with her own flame."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "等等——幻象里那个戴尖顶帽的女巫跟我一样，她在你枝头留下了一缕小火种！",
-            "en": "Wait—in this vision, that's a witch like me leaving a small fireball on your branch!"
-          }
+            "zh": "是你的先祖女巫。她以一缕本命星火安抚九鸟沉眠，并与我立约：每当后世女巫迷失羽翼，便送入蜀地重启历练。",
+            "en": "Your ancestor witch. She lulled nine sun-birds to sleep with a spark of her own flame—and vowed: whenever a future witch loses her wings, Shu shall test her heart."
+          },
+          "durationSec": 4.2
         },
         {
-          "speaker": { "zh": "青铜神树", "en": "Sacred Tree" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "你的族人百年前曾踏足此地，她说会有血脉前来取回。追随光芒前行，你自会知晓。",
-            "en": "Your kind walked here centuries ago. She said one of her blood would return for it. Follow the light, and you will learn."
-          }
+            "zh": "所以那道引路金光、还有我仅剩的小火球，全都是先祖留下的考验？！",
+            "en": "So the guiding light... and my one tiny fireball... were all part of her Trial for me?!"
+          },
+          "durationSec": 3.4
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
           "text": {
-            "zh": "……朱妮，那是跟你一模一样的火焰。",
-            "en": "...Juni. That's your exact fireball."
-          }
+            "zh": "难怪敲响大巴的铜钟就共振了——你凭不肯放弃的勇气，通过了第一关「勇之试炼」！",
+            "en": "No wonder ringing Big Ba's bell resonated—your fearless heart just passed the First Trial of Courage!"
+          },
+          "durationSec": 3.6,
+          "goggleExpr": 1
         }
       ]
     },
@@ -1246,47 +2120,199 @@
       "act": 1,
       "triggerTU": 14900,
       "effect": "zone1_outro_cutscene",
-      "unlockSkill": {
-        "id": "bronze_starlight",
-        "name": { "zh": "古蜀星光术", "en": "Ancient Shu Starlight" }
+      "durationSec": 11.5,
+      "actions": [
+        {
+          "type": "hide_cg",
+          "fadeSec": 0.55
+        },
+        {
+          "type": "set_tree_lit",
+          "lit": true,
+          "litAsset": "chapters/act1/shenshu.jpeg",
+          "fadeSec": 1.2
+        }
+      ],
+      "videoFrames": {
+        "dir": "assets/zone1/video_frames/outro",
+        "fps": 12,
+        "onlyIfRealFrames": false,
+        "introTitle": {
+          "zh": "神树觉醒",
+          "en": "THE SACRED TREE AWAKENS"
+        },
+        "introSub": {
+          "zh": "九只太阳神鸟苏醒，第一根金羽飘落",
+          "en": "Nine sun-birds rise in a golden crown"
+        },
+        "outroTitle": {
+          "zh": "第一章 · 广汉三星堆 完",
+          "en": "ACT I · SANXINGDUI COMPLETE"
+        },
+        "outroSub": {
+          "zh": "乘着金羽微光，前往第二幕 · 熊猫基地",
+          "en": "Next Destination · Panda Base"
+        }
       },
-      "durationSec": 18.0,
-      "title": { "zh": "T5.5 · 神鸟苏醒与金色羽毛", "en": "T5.5 · The Awakening & Golden Feather" },
+      "title": {
+        "zh": "T5.5 · 神鸟苏醒与第一根金羽",
+        "en": "T5.5 · Awakening & The First Feather"
+      },
       "bubble": {
-        "zh": "九只太阳神鸟苏醒了，化作了一顶金色光冠！",
-        "en": "The nine sun-birds are waking up in a golden crown!"
+        "zh": "你的勇气唤醒了沉睡的九只神鸟，收下这第一根「金羽」吧。",
+        "en": "Your courage has awakened the nine sun-birds. Take this First Golden Feather."
       },
       "lines": [
         {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "九只太阳神鸟苏醒了，化作了一顶金色光冠！",
-            "en": "The nine sun-birds are waking up in a golden crown!"
-          }
+            "zh": "你的勇气唤醒了沉睡的九只太阳神鸟。收下这第一根「金羽」——它将归还你最初的御风之力。",
+            "en": "Your courage has awakened the nine sleeping sun-birds. Take this First Golden Feather—it returns your first spark of flight."
+          },
+          "durationSec": 3.8,
+          "actions": [
+            {
+              "type": "show_prop",
+              "asset": "npcs/golden_feather.png",
+              "label": {
+                "zh": "第一根金羽",
+                "en": "First Golden Feather"
+              },
+              "durationSec": 3.4
+            }
+          ]
         },
         {
-          "speaker": { "zh": "瞪眼", "en": "Goggle" },
-          "goggleExpr": 1,
+          "speaker": {
+            "zh": "青铜神树",
+            "en": "Sacred Tree"
+          },
           "text": {
-            "zh": "我等了整整三千年，就是为了这一幕……",
-            "en": "I've waited three thousand years to see this..."
-          }
+            "zh": "去走遍蜀地吧——熊猫竹海、锦里烟火、都江青城、直至四姑娘山。集齐历练之羽，你终将找回真正的翅膀。",
+            "en": "Journey across Shu—Panda Bamboo Valley, Jinli, Dujiangyan, to Mt. Siguniang. Gather the Trial Feathers, and your true wings will return."
+          },
+          "durationSec": 4.0
         },
         {
-          "speaker": { "zh": "青铜神树", "en": "Sacred Tree" },
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
           "text": {
-            "zh": "这是你的第一根金羽，小火苗。走出迷雾吧，大地会允许你……稍微离开它一点点。",
-            "en": "Your first golden feather, little flame. Walk out of the mist—the ground will let you go... a little."
-          }
-        },
-        {
-          "speaker": { "zh": "朱妮", "en": "Juni" },
-          "text": {
-            "zh": "谢谢你，我一定会回来的，我发誓。",
-            "en": "Thank you. I'll come back. I promise."
-          }
+            "zh": "我明白了！这不是迷路，是我真正的历练。走吧，小瞪！",
+            "en": "I get it now! I'm not lost—this is my real adventure. Let's go, Gogs!"
+          },
+          "durationSec": 3.2
         }
-      ]
+      ],
+      "unlockSkill": {
+        "id": "bronze_starlight",
+        "name": {
+          "zh": "古蜀星光术",
+          "en": "Ancient Shu Starlight"
+        }
+      }
+    },
+    {
+      "id": "sxd_t5_6_head_toss_stinger",
+      "act": 1,
+      "triggerTU": 14995,
+      "effect": "head_toss_stinger",
+      "durationSec": 18.0,
+      "videoFrames": {
+        "dir": "assets/zone1/video_frames/head_toss",
+        "fps": 12,
+        "onlyIfRealFrames": true
+      },
+      "title": {
+        "zh": "幕后彩蛋 · 丢头术",
+        "en": "Post-Credits · Head-Toss Art"
+      },
+      "bubble": {
+        "zh": "你看，这就是我的最后一招。",
+        "en": "See? THAT was my secret final move."
+      },
+      "lines": [
+        {
+          "speaker": {
+            "zh": "瞪眼",
+            "en": "Goggle"
+          },
+          "text": {
+            "zh": "说实话，你其实还是挺勇敢的。我一直想问——要是刚才火球术用完了，还没打败大巴，你打算怎么办？",
+            "en": "Honestly, you're pretty brave. Still, I've been meaning to ask—what if your fireball had run out and Big Ba was still standing?"
+          },
+          "goggleExpr": 0
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "你过来，我悄悄告诉你。",
+            "en": "Come closer. I'll whisper it to you."
+          },
+          "actions": [
+            {
+              "type": "head_toss_stinger",
+              "phase": "lean_in"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "朱妮",
+            "en": "Juni"
+          },
+          "text": {
+            "zh": "你看，这就是我的最后一招。",
+            "en": "See? THAT was my secret final move."
+          },
+          "popup": {
+            "text": "POP!",
+            "shakePx": 5,
+            "color": "#ffd86b"
+          },
+          "actions": [
+            {
+              "type": "head_toss_stinger",
+              "phase": "throw"
+            }
+          ]
+        },
+        {
+          "speaker": {
+            "zh": "瞪眼（远处）",
+            "en": "Goggle (distant)"
+          },
+          "text": {
+            "zh": "喂——！！快把我的头捡回来——！！",
+            "en": "HEY——!! GO PICK UP MY HEAD RIGHT NOW——!!"
+          },
+          "actions": [
+            {
+              "type": "show_prop",
+              "asset": "npcs/goggle_detached_head.png",
+              "label": {
+                "zh": "获得技能：丢头术",
+                "en": "Skill: Head-Toss Art"
+              },
+              "durationSec": 3.8
+            }
+          ]
+        }
+      ],
+      "unlockSkill": {
+        "id": "head_toss",
+        "name": {
+          "zh": "丢头术",
+          "en": "Head-Toss Art"
+        }
+      }
     },
     {
       "id": "panda_huahua",
@@ -1306,7 +2332,10 @@
       "effect": "cute_fortune_unlock",
       "unlockSkill": {
         "id": "cute_fortune",
-        "name": { "zh": "萌态生财术", "en": "Charming Busker" }
+        "name": {
+          "zh": "萌态生财术",
+          "en": "Charming Busker"
+        }
       },
       "durationSec": 6.5,
       "bubble": {
@@ -1354,7 +2383,10 @@
       "effect": "spicy_fly_cutscene",
       "unlockSkill": {
         "id": "spicy_flight_proto",
-        "name": { "zh": "吃辣能飞（雏形）", "en": "Spicy Flight (Proto)" }
+        "name": {
+          "zh": "吃辣能飞（雏形）",
+          "en": "Spicy Flight (Proto)"
+        }
       },
       "durationSec": 6.8,
       "bubble": {
@@ -1369,7 +2401,10 @@
       "effect": "chili_thruster_unlock",
       "unlockSkill": {
         "id": "chili_thruster",
-        "name": { "zh": "紧急辣椒推进器", "en": "Emergency Chili Thruster" }
+        "name": {
+          "zh": "紧急辣椒推进器",
+          "en": "Emergency Chili Thruster"
+        }
       },
       "durationSec": 6.5,
       "bubble": {
@@ -1395,7 +2430,10 @@
       "effect": "wind_glide_unlock",
       "unlockSkill": {
         "id": "wind_glide",
-        "name": { "zh": "顺势御风诀", "en": "Wind-Riding Art" }
+        "name": {
+          "zh": "顺势御风诀",
+          "en": "Wind-Riding Art"
+        }
       },
       "durationSec": 6.5,
       "bubble": {

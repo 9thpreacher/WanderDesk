@@ -1,7 +1,12 @@
 import { Container, Graphics, Sprite, Text, TextStyle, Texture } from 'pixi.js';
 import { PackAssetLoader } from '@/core/PackAssetLoader';
 import { MountComponent } from '@/entities/MountComponent';
-import type { HitRect, MountPack, MountSpriteAnimSpec } from '@/types';
+import type {
+  HitRect,
+  MountPack,
+  MountSpriteAnimSpec,
+  TravelerVisualVariant,
+} from '@/types';
 
 export type TravelerPose = 'idle' | 'walk' | 'rest' | 'eat' | 'pray' | 'wave';
 
@@ -32,6 +37,8 @@ export class TravelerEntity {
   private readonly bodyGraphics = new Graphics();
   private readonly spriteVisual = new Sprite();
   private readonly goggleSprite = new Sprite(Texture.EMPTY);
+  private readonly goggleTossHeadSprite = new Sprite(Texture.EMPTY);
+  private readonly goggleTossBodySprite = new Sprite(Texture.EMPTY);
   private readonly fireballGfx = new Graphics();
   private readonly rainGearGraphics = new Graphics();
   private readonly idleTheaterParticles = new Graphics();
@@ -43,15 +50,29 @@ export class TravelerEntity {
   private facing: 1 | -1 = 1;
   private isRaining = false;
   private animTime = 0;
+  private walkAnimPhase = 2;
+  private walkSpeedScale = 1.0;
+  private smoothedWalkSpeed = 0;
   private blinkTimer = 2.4;
   private isBlinking = false;
 
   // Real PNG / Sprite Sheet state
   private loadToken = 0;
   private normalFrames: Partial<Record<TravelerPose, Texture[]>> = {};
+  private variantFrames: Partial<
+    Record<Exclude<TravelerVisualVariant, 'bare'>, Partial<Record<TravelerPose, Texture[]>>>
+  > = {};
+  private visualVariant: TravelerVisualVariant = 'bare';
   private rainFrames: Partial<Record<TravelerPose, Texture[]>> = {};
   private idleActionFrames: Texture[] = [];
   private spicyFlyFrames: Texture[] = [];
+  private broomGagFrames: Texture[] = [];
+  private broomGagLoading = false;
+  private activeBroomGagFrame: 1 | 2 | 3 | null = null;
+  private broomGagElapsed = 0;
+  private backViewTexture: Texture | null = null;
+  private backViewLoading = false;
+  private backViewActive = false;
   private activeIdleActionIndex: number | null = null;
   private storyBubbleTimerSec = 0;
   private spicyFlyTimerSec = 0;
@@ -70,6 +91,15 @@ export class TravelerEntity {
   private goggleAnticFrame: 0 | 3 | 4 | 5 = 0;
   private goggleAnticTimerSec = 3.8;
   private goggleLastAntic: 3 | 4 | 5 = 5;
+  private twigFizzleTimerSec = 0;
+  private headTossPhase: 'idle' | 'lean_in' | 'throw' = 'idle';
+  private headTossElapsed = 0;
+  private headTossYeetFired = false;
+  private headTossYeetCb: (() => void) | null = null;
+  private headTossAutoReset = false;
+  private goggleTossHeadTex: Texture | null = null;
+  private goggleTossBodyTex: Texture | null = null;
+  private goggleTossAssetsLoading = false;
   private fireballTimerSec = 0;
   private fireballImpactFired = false;
   private fireballImpactCb: (() => void) | null = null;
@@ -90,6 +120,10 @@ export class TravelerEntity {
 
     this.goggleSprite.anchor.set(0.5, 0.5);
     this.goggleSprite.visible = false;
+    this.goggleTossHeadSprite.anchor.set(0.5, 0.5);
+    this.goggleTossHeadSprite.visible = false;
+    this.goggleTossBodySprite.anchor.set(0.5, 0.5);
+    this.goggleTossBodySprite.visible = false;
 
     this.idleBubbleText = new Text({
       text: '',
@@ -112,7 +146,9 @@ export class TravelerEntity {
     this.container.addChild(this.mount.container);
     this.container.addChild(this.bodyGraphics);
     this.container.addChild(this.goggleSprite);
+    this.container.addChild(this.goggleTossBodySprite);
     this.container.addChild(this.spriteVisual);
+    this.container.addChild(this.goggleTossHeadSprite);
     this.container.addChild(this.fireballGfx);
     this.container.addChild(this.rainGearGraphics);
     this.container.addChild(this.idleTheaterParticles);
@@ -132,6 +168,7 @@ export class TravelerEntity {
   private loadMountTextures(pack: MountPack): void {
     const token = ++this.loadToken;
     this.normalFrames = {};
+    this.variantFrames = {};
     this.rainFrames = {};
     this.idleActionFrames = [];
     this.activeIdleActionIndex = null;
@@ -186,6 +223,19 @@ export class TravelerEntity {
         }
       );
     }
+
+    const variantFw = assets.variantFrameWidth ?? fw;
+    const loadVariant = (key: Exclude<TravelerVisualVariant, 'bare'>, rel?: string) => {
+      if (!rel) return;
+      void PackAssetLoader.loadPackTexture('mounts', pack.manifest.id, rel).then((sheet) => {
+        if (token !== this.loadToken || !sheet) return;
+        this.variantFrames[key] = buildPoseFrames(sheet, variantFw, fh);
+        this.updateSpriteFrame();
+      });
+    };
+    loadVariant('twig', assets.twigSpriteSheet);
+    loadVariant('exhausted', assets.exhaustedSpriteSheet);
+    loadVariant('mask', assets.maskSpriteSheet);
 
     if (assets.rainSpriteSheet) {
       void PackAssetLoader.loadPackTexture(
@@ -248,7 +298,52 @@ export class TravelerEntity {
   }
 
   public isStoryBeatVisualActive(): boolean {
-    return this.storyBubbleTimerSec > 0 || this.spicyFlyActive || this.fireballTimerSec > 0;
+    return (
+      this.storyBubbleTimerSec > 0 ||
+      this.spicyFlyActive ||
+      this.fireballTimerSec > 0 ||
+      this.activeBroomGagFrame !== null ||
+      this.backViewActive
+    );
+  }
+
+  public setBackView(active: boolean): void {
+    this.backViewActive = active;
+    if (active && !this.backViewTexture && !this.backViewLoading) {
+      this.backViewLoading = true;
+      void PackAssetLoader.loadPackTexture(
+        'maps',
+        'chengdu_base',
+        'npcs/juni_back_view.png'
+      ).then((tex) => {
+        this.backViewLoading = false;
+        if (!tex) return;
+        this.backViewTexture = tex;
+        this.updateSpriteFrame();
+      });
+    }
+    this.updateSpriteFrame();
+  }
+
+  public setBroomGagFrame(frame: 1 | 2 | 3 | null): void {
+    this.activeBroomGagFrame = frame;
+    this.broomGagElapsed = 0;
+    if (frame !== null && this.broomGagFrames.length === 0 && !this.broomGagLoading) {
+      this.broomGagLoading = true;
+      void PackAssetLoader.loadPackTexture(
+        'maps',
+        'chengdu_base',
+        'npcs/prologue_broom_gag.png'
+      ).then((sheet) => {
+        this.broomGagLoading = false;
+        if (!sheet) return;
+        const cw = Math.floor(sheet.width / 4);
+        const ch = sheet.height;
+        this.broomGagFrames = PackAssetLoader.sliceSpriteSheet(sheet, cw, ch, 0, 4, 0);
+        this.updateSpriteFrame();
+      });
+    }
+    this.updateSpriteFrame();
   }
 
   public clearIdleActionOnly(): void {
@@ -309,11 +404,52 @@ export class TravelerEntity {
     this.goggleExprTimerSec = expr === 0 ? 0 : holdSec;
   }
 
-  public castMiniFireball(onImpact?: () => void): void {
+  public castMiniFireball(onImpact?: () => void, applyExhausted = true): void {
     this.fireballTimerSec = 0.93;
     this.fireballImpactFired = false;
     this.fireballImpactCb = onImpact ?? null;
-    this.setExhaustedNoodleMode(true, 18.0);
+    if (applyExhausted) {
+      this.setExhaustedNoodleMode(true, 18.0);
+    }
+  }
+
+  public triggerTwigSparkFizzle(): void {
+    this.twigFizzleTimerSec = 1.45;
+  }
+
+  public setHeadTossPhase(
+    phase: 'lean_in' | 'throw' | 'reset',
+    onYeet?: () => void,
+    autoReset = false
+  ): void {
+    if (phase === 'reset') {
+      this.headTossPhase = 'idle';
+      this.headTossElapsed = 0;
+      this.headTossYeetFired = false;
+      this.headTossYeetCb = null;
+      this.headTossAutoReset = false;
+      this.goggleTossHeadSprite.visible = false;
+      this.goggleTossBodySprite.visible = false;
+      this.spriteVisual.rotation = 0;
+      return;
+    }
+    this.headTossPhase = phase;
+    this.headTossElapsed = 0;
+    this.headTossYeetFired = false;
+    this.headTossYeetCb = onYeet ?? null;
+    this.headTossAutoReset = autoReset;
+
+    if (!this.goggleTossHeadTex && !this.goggleTossAssetsLoading) {
+      this.goggleTossAssetsLoading = true;
+      void Promise.all([
+        PackAssetLoader.loadPackTexture('maps', 'chengdu_base', 'npcs/goggle_detached_head.png'),
+        PackAssetLoader.loadPackTexture('maps', 'chengdu_base', 'npcs/goggle_headless_body.png'),
+      ]).then(([headTex, bodyTex]) => {
+        this.goggleTossAssetsLoading = false;
+        this.goggleTossHeadTex = headTex;
+        this.goggleTossBodyTex = bodyTex;
+      });
+    }
   }
 
   public setExhaustedNoodleMode(active: boolean, maxSec = 0): void {
@@ -322,6 +458,21 @@ export class TravelerEntity {
     if (!active) {
       this.spriteVisual.skew.x = 0;
     }
+  }
+
+  public setVisualVariant(variant: TravelerVisualVariant): void {
+    if (this.visualVariant !== variant) {
+      this.visualVariant = variant;
+      this.updateSpriteFrame();
+    }
+  }
+
+  public setWalkSpeedScale(scale: number): void {
+    this.walkSpeedScale = Math.max(0, Math.min(1.8, scale));
+  }
+
+  public getVisualVariant(): TravelerVisualVariant {
+    return this.visualVariant;
   }
 
   public isExhaustedNoodleMode(): boolean {
@@ -420,6 +571,8 @@ export class TravelerEntity {
   private isUsingRealSprite(): boolean {
     return (
       this.spicyFlyActive ||
+      this.activeBroomGagFrame !== null ||
+      (this.backViewActive && this.backViewTexture !== null) ||
       this.activeIdleActionIndex !== null ||
       this.hasNormalSheet ||
       this.singleTexture !== null ||
@@ -457,6 +610,45 @@ export class TravelerEntity {
 
     this.spriteVisual.x = 0;
 
+    // 0b. Prologue / T1.1 Broken-Broom Hop & Shrink-to-Twig Gag
+    if (this.activeBroomGagFrame !== null && this.broomGagFrames.length >= 4) {
+      // Frame 2 automatically transitions into Frame 3 (bewildered holding twig) after 1.45s
+      const effectiveIdx =
+        this.activeBroomGagFrame === 2 && this.broomGagElapsed >= 1.45
+          ? 3
+          : this.activeBroomGagFrame;
+      const frameTex = this.broomGagFrames[effectiveIdx];
+      this.spriteVisual.texture = frameTex;
+      const desiredHeight =
+        (assets?.displayHeight ?? 168) * this.visualScaleMult * this.roadDepthScale;
+      const scale = desiredHeight / Math.max(1, frameTex.height);
+      this.spriteVisual.scale.set(scale);
+      this.spriteVisual.skew.x = 0;
+      this.spriteVisual.x = Math.round(15 * scale);
+      // Cute strained hop motion during Frame 1 (trying to take off on snapped broom)
+      const hopY =
+        effectiveIdx === 1
+          ? -Math.abs(Math.sin(this.broomGagElapsed * 5.8)) * 18 * this.visualScaleMult
+          : 0;
+      this.spriteVisual.y = Math.round(this.mount.getRiderOffsetY() + hopY);
+      this.spriteVisual.visible = true;
+      return;
+    }
+
+    // 0c. 3/4 Back-View Look-Up Pose (Arena Faceoff with Big Ba)
+    if (this.backViewActive && this.backViewTexture) {
+      this.spriteVisual.texture = this.backViewTexture;
+      const desiredHeight =
+        (assets?.displayHeight ?? 168) * this.visualScaleMult * this.roadDepthScale;
+      const scale = desiredHeight / Math.max(1, this.backViewTexture.height);
+      this.spriteVisual.scale.set(scale);
+      this.spriteVisual.skew.x = 0;
+      this.spriteVisual.x = Math.round(-16 * scale);
+      this.spriteVisual.y = this.mount.getRiderOffsetY();
+      this.spriteVisual.visible = true;
+      return;
+    }
+
     // 1. Idle Theater Magic Action takes priority when active
     if (
       this.activeIdleActionIndex !== null &&
@@ -489,22 +681,51 @@ export class TravelerEntity {
 
     let frameTex: Texture | null = null;
     let desiredHeight = (assets?.displayHeight ?? 116) * this.visualScaleMult * this.roadDepthScale;
+    let bodyCenterOffsetPx = 0;
 
-    if (activeRainSheet) {
+    const pickFrameIdx = (len: number): number => {
+      if (len <= 1) return 0;
+      if (this.pose === 'walk') {
+        return Math.floor(this.walkAnimPhase) % len;
+      }
+      return Math.floor(this.animTime * spec.fps) % len;
+    };
+
+    // Story-critical variants (exhausted noodle-limbs & ceremonial bronze mask) take priority over rain umbrella
+    const storyVariantOverridesRain =
+      (this.visualVariant === 'exhausted' || this.visualVariant === 'mask') &&
+      Boolean(this.variantFrames[this.visualVariant]);
+
+    if (storyVariantOverridesRain) {
+      const vMap = this.variantFrames[this.visualVariant as Exclude<TravelerVisualVariant, 'bare'>];
+      const frames = vMap?.[this.pose] ?? vMap?.idle;
+      if (frames && frames.length > 0) {
+        frameTex = frames[pickFrameIdx(frames.length)];
+        if (this.visualVariant === 'exhausted') bodyCenterOffsetPx = -62;
+      }
+    } else if (activeRainSheet) {
       const frames = this.rainFrames[this.pose] ?? this.rainFrames.idle;
       if (frames && frames.length > 0) {
-        const idx = Math.floor(this.animTime * spec.fps) % frames.length;
-        frameTex = frames[idx];
+        frameTex = frames[pickFrameIdx(frames.length)];
         desiredHeight =
           (assets?.rainDisplayHeight ?? assets?.displayHeight ?? 116) *
           this.visualScaleMult *
           this.roadDepthScale;
       }
+    } else if (this.visualVariant !== 'bare' && this.variantFrames[this.visualVariant]) {
+      const vMap = this.variantFrames[this.visualVariant];
+      const frames = vMap?.[this.pose] ?? vMap?.idle;
+      if (frames && frames.length > 0) {
+        frameTex = frames[pickFrameIdx(frames.length)];
+        // Keep character body centered over ground shadow regardless of twig/prop width in cell
+        if (this.visualVariant === 'twig') bodyCenterOffsetPx = 42;
+        else if (this.visualVariant === 'exhausted') bodyCenterOffsetPx = -62;
+      }
     } else if (this.hasNormalSheet) {
       const frames = this.normalFrames[this.pose] ?? this.normalFrames.idle;
       if (frames && frames.length > 0) {
-        const idx = Math.floor(this.animTime * spec.fps) % frames.length;
-        frameTex = frames[idx];
+        frameTex = frames[pickFrameIdx(frames.length)];
+        bodyCenterOffsetPx = -4;
       }
     } else if (this.singleTexture) {
       frameTex = this.singleTexture;
@@ -517,13 +738,18 @@ export class TravelerEntity {
 
     this.spriteVisual.texture = frameTex;
     const scale = desiredHeight / Math.max(1, frameTex.height);
+    this.spriteVisual.x = Math.round(bodyCenterOffsetPx * scale);
     const hoverLift =
       this.hoverMode && this.activeIdleActionIndex === null
         ? (-22 + Math.sin(this.animTime * 2.8) * 5) * this.visualScaleMult
         : 0;
     const glideLift = this.windGlideActive && this.pose === 'walk' ? -10 : 0;
 
-    if (this.exhaustedNoodleMode && this.activeIdleActionIndex === null) {
+    if (
+      this.exhaustedNoodleMode &&
+      this.activeIdleActionIndex === null &&
+      !(this.visualVariant === 'exhausted' && this.variantFrames.exhausted)
+    ) {
       this.spriteVisual.skew.x = Math.sin(this.animTime * 6.5) * 0.11;
       this.spriteVisual.scale.set(scale * 1.05, scale * 0.9);
       this.spriteVisual.y = this.mount.getRiderOffsetY() + hoverLift + 8 * this.visualScaleMult;
@@ -587,6 +813,21 @@ export class TravelerEntity {
   public update(dtSec: number): void {
     this.animTime += dtSec;
 
+    const walkSpec =
+      this.mount.getPack().data.assets?.animations?.walk ?? DEFAULT_ANIMS.walk;
+    if (this.pose === 'walk') {
+      const targetSpeed = this.walkSpeedScale > 0 ? this.walkSpeedScale : 1.0;
+      const blend = Math.min(1, dtSec * 10);
+      this.smoothedWalkSpeed += (targetSpeed - this.smoothedWalkSpeed) * blend;
+      this.walkAnimPhase += dtSec * walkSpec.fps * Math.max(0.35, this.smoothedWalkSpeed);
+      if (this.walkAnimPhase >= 6000) {
+        this.walkAnimPhase %= 6;
+      }
+    } else {
+      this.smoothedWalkSpeed = 0;
+      this.walkAnimPhase = 2;
+    }
+
     this.blinkTimer -= dtSec;
     if (this.blinkTimer <= 0) {
       this.isBlinking = !this.isBlinking;
@@ -598,6 +839,10 @@ export class TravelerEntity {
       if (this.storyBubbleTimerSec <= 0 && this.activeIdleActionIndex === null) {
         this.idleBubbleContainer.visible = false;
       }
+    }
+
+    if (this.activeBroomGagFrame !== null) {
+      this.broomGagElapsed += dtSec;
     }
 
     if (this.spicyFlyActive) {
@@ -686,6 +931,14 @@ export class TravelerEntity {
       }
     }
 
+    if (this.twigFizzleTimerSec > 0) {
+      this.twigFizzleTimerSec = Math.max(0, this.twigFizzleTimerSec - dtSec);
+    }
+
+    if (this.headTossPhase !== 'idle') {
+      this.headTossElapsed += dtSec;
+    }
+
     if (this.goggleUnlocked && this.goggleFrames.length > 0 && !this.spicyFlyActive) {
       const isFullBody = this.goggleFrames.length >= 6;
       const rawIdx =
@@ -696,19 +949,94 @@ export class TravelerEntity {
       const gScale = desiredH / Math.max(1, tex.height);
       this.goggleSprite.scale.set(gScale);
       const bob = Math.sin(this.animTime * 3.1) * 7 * this.visualScaleMult;
-      if (isFullBody) {
-        this.goggleSprite.x = Math.round(-56 * this.visualScaleMult);
-        this.goggleSprite.y = Math.round(-136 * this.visualScaleMult + bob);
-        this.goggleSprite.rotation =
-          rawIdx === 3 ? Math.sin(this.animTime * 11) * 0.08 : Math.sin(this.animTime * 2.2) * 0.04;
+
+      if (this.headTossPhase === 'throw' && this.goggleTossHeadTex && this.goggleTossBodyTex) {
+        // Live comic Head-Toss sequence: 0..0.42s grab & windup -> 0.42..2.5s YEET parabolic throw + headless chase
+        this.goggleSprite.visible = false;
+        const headDesiredH = 50 * this.visualScaleMult;
+        const bodyDesiredH = 44 * this.visualScaleMult;
+        this.goggleTossHeadSprite.texture = this.goggleTossHeadTex;
+        this.goggleTossBodySprite.texture = this.goggleTossBodyTex;
+        this.goggleTossHeadSprite.scale.set(
+          headDesiredH / Math.max(1, this.goggleTossHeadTex.height)
+        );
+        this.goggleTossBodySprite.scale.set(
+          bodyDesiredH / Math.max(1, this.goggleTossBodyTex.height)
+        );
+        const t = this.headTossElapsed;
+        if (t < 0.42) {
+          const p = t / 0.42;
+          // Juni tilts back winding up with Goggle's detached bronze head in hand!
+          this.spriteVisual.rotation = -0.12 * p;
+          this.goggleTossHeadSprite.visible = true;
+          this.goggleTossHeadSprite.x = Math.round((24 - 28 * p) * this.visualScaleMult);
+          this.goggleTossHeadSprite.y = Math.round((-128 - 18 * p) * this.visualScaleMult);
+          this.goggleTossHeadSprite.rotation = -0.25 * p;
+          // Headless tiny body flails startled right beside Juni
+          this.goggleTossBodySprite.visible = true;
+          this.goggleTossBodySprite.x = Math.round(42 * this.visualScaleMult);
+          this.goggleTossBodySprite.y = Math.round(
+            (-92 + Math.sin(t * 28) * 6) * this.visualScaleMult
+          );
+          this.goggleTossBodySprite.rotation = Math.sin(t * 24) * 0.16;
+        } else {
+          if (!this.headTossYeetFired) {
+            this.headTossYeetFired = true;
+            const cb = this.headTossYeetCb;
+            this.headTossYeetCb = null;
+            cb?.();
+          }
+          const ft = Math.min(1, (t - 0.42) / 1.85);
+          // Juni follow-through lunge then settles upright
+          const lunge = t < 0.85 ? Math.sin(((t - 0.42) / 0.43) * Math.PI) * 0.16 : 0;
+          this.spriteVisual.rotation = lunge;
+          // Parabolic spinning bronze head flying off into the distance!
+          this.goggleTossHeadSprite.visible = ft < 0.99;
+          this.goggleTossHeadSprite.x = Math.round((20 + ft * 1020) * this.visualScaleMult);
+          this.goggleTossHeadSprite.y = Math.round(
+            (-140 - Math.sin(ft * Math.PI) * 280 + ft * 60) * this.visualScaleMult
+          );
+          this.goggleTossHeadSprite.rotation = (t - 0.42) * 14.5;
+          // Headless tiny body panics and chases right after his flying head!
+          const chaseT = Math.max(0, Math.min(1, (t - 0.58) / 1.75));
+          this.goggleTossBodySprite.visible = chaseT < 0.99;
+          this.goggleTossBodySprite.x = Math.round((42 + chaseT * 920) * this.visualScaleMult);
+          this.goggleTossBodySprite.y = Math.round(
+            (-88 - Math.abs(Math.sin(t * 16)) * 16) * this.visualScaleMult
+          );
+          this.goggleTossBodySprite.rotation = 0.14 + Math.sin(t * 22) * 0.12;
+          if (this.headTossAutoReset && t >= 2.55) {
+            this.setHeadTossPhase('reset');
+          }
+        }
       } else {
-        this.goggleSprite.x = Math.round(-48 * this.visualScaleMult);
-        this.goggleSprite.y = Math.round(-148 * this.visualScaleMult + bob);
-        this.goggleSprite.rotation = 0;
+        this.goggleTossHeadSprite.visible = false;
+        this.goggleTossBodySprite.visible = false;
+        this.spriteVisual.rotation = 0;
+        if (this.headTossPhase === 'lean_in') {
+          const p = Math.min(1, this.headTossElapsed / 0.65);
+          const ease = p * p * (3 - 2 * p);
+          this.goggleSprite.x = Math.round((-56 + 96 * ease) * this.visualScaleMult);
+          this.goggleSprite.y = Math.round((-136 + 12 * ease + bob * 0.4) * this.visualScaleMult);
+          this.goggleSprite.rotation = -0.06 * ease;
+        } else if (isFullBody) {
+          this.goggleSprite.x = Math.round(-56 * this.visualScaleMult);
+          this.goggleSprite.y = Math.round(-136 * this.visualScaleMult + bob);
+          this.goggleSprite.rotation =
+            rawIdx === 3
+              ? Math.sin(this.animTime * 11) * 0.08
+              : Math.sin(this.animTime * 2.2) * 0.04;
+        } else {
+          this.goggleSprite.x = Math.round(-48 * this.visualScaleMult);
+          this.goggleSprite.y = Math.round(-148 * this.visualScaleMult + bob);
+          this.goggleSprite.rotation = 0;
+        }
+        this.goggleSprite.visible = true;
       }
-      this.goggleSprite.visible = true;
     } else {
       this.goggleSprite.visible = false;
+      this.goggleTossHeadSprite.visible = false;
+      this.goggleTossBodySprite.visible = false;
     }
 
     this.mount.update(dtSec, this.pose === 'walk');
@@ -718,6 +1046,26 @@ export class TravelerEntity {
 
   private drawIdleTheaterParticles(): void {
     this.idleTheaterParticles.clear();
+
+    // Sputtering twig magic sparks foreshadowing Mini Fireball (T1.1b)
+    if (this.twigFizzleTimerSec > 0) {
+      const p = 1 - this.twigFizzleTimerSec / 1.45;
+      const tipX = 56 * this.visualScaleMult;
+      const tipY = -82 * this.visualScaleMult;
+      // Tiny smoke puff + 6 sputtering orange-gold sparks
+      this.idleTheaterParticles
+        .circle(tipX + p * 14 * this.visualScaleMult, tipY - p * 26 * this.visualScaleMult, (7 + p * 8) * this.visualScaleMult)
+        .fill({ color: 0xf4eee0, alpha: Math.max(0, (1 - p) * 0.42) });
+      for (let i = 0; i < 6; i++) {
+        const ang = -0.9 + (i - 2.5) * 0.42;
+        const dist = (10 + p * 46) * this.visualScaleMult;
+        const sx = tipX + Math.cos(ang) * dist;
+        const sy = tipY + Math.sin(ang) * dist + p * p * 28 * this.visualScaleMult;
+        this.idleTheaterParticles
+          .circle(sx, sy, (3.2 - p * 1.8) * this.visualScaleMult)
+          .fill({ color: i % 2 === 0 ? 0xff9b35 : 0xffe985, alpha: Math.max(0, 1 - p) });
+      }
+    }
 
     // Hover flight shimmering feather motes below boots
     if (this.hoverMode && !this.spicyFlyActive && this.activeIdleActionIndex === null) {

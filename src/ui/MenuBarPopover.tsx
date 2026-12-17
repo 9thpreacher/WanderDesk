@@ -16,6 +16,7 @@ const SKILL_LABELS: Record<SkillId, { zh: string; en: string }> = {
   chili_thruster: { zh: '🌶️ 辣椒推进器', en: '🌶️ Chili Thruster' },
   wind_glide: { zh: '🍃 顺势御风诀', en: '🍃 Wind Glide' },
   mini_fireball: { zh: '🔥 迷你火球术', en: '🔥 Mini Fireball' },
+  head_toss: { zh: '☄️ 丢头术', en: '☄️ Head-Toss Art' },
 };
 
 interface MenuBarPopoverProps {
@@ -72,6 +73,8 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
   const [activationMsg, setActivationMsg] = useState<string | null>(null);
   const [showHiddenStepTools, setShowHiddenStepTools] = useState(false);
   const [showTravelJournal, setShowTravelJournal] = useState(false);
+  const [devUnlockClicks, setDevUnlockClicks] = useState(0);
+  const devToolsVisible = import.meta.env.DEV || devUnlockClicks >= 5;
 
   const handleActivate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +97,13 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
     <div className={`pj-popover ${isStandaloneWindow ? 'pj-popover-standalone' : ''}`}>
       <header className="pj-popover-header">
         <div>
-          <div className="pj-popover-title">PIXEL JOURNEY</div>
+          <div
+            className="pj-popover-title"
+            onClick={() => setDevUnlockClicks((c) => c + 1)}
+            style={{ cursor: 'default', userSelect: 'none' }}
+          >
+            WANDERDESK
+          </div>
           <div className="pj-popover-subtitle">
             {telemetry
               ? `${telemetry.currentActTitle || telemetry.currentMapName} · ${
@@ -157,9 +166,13 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
                   ? isEn
                     ? `Next: ${telemetry.nextLandmarkName} (${telemetry.nextLandmarkDistanceTU} TU)`
                     : `下一景点：${telemetry.nextLandmarkName} (${telemetry.nextLandmarkDistanceTU} TU)`
-                  : isEn
-                    ? `City Loop #${(telemetry?.loopCount ?? 0) + 1}`
-                    : `单城循环第 ${(telemetry?.loopCount ?? 0) + 1} 圈`}
+                  : telemetry?.act1Completed
+                    ? isEn
+                      ? '✦ Chapter I Complete · Free Roam'
+                      : '✦ 第一章已通关 · 自由漫步中'
+                    : isEn
+                      ? 'Chapter I · Sanxingdui (0 ~ 15,000 TU)'
+                      : '第一章 · 广汉三星堆进度'}
           </span>
           <span>{progressPct}%</span>
         </div>
@@ -186,12 +199,93 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
           <button
             type="button"
             className="pj-pixel-btn"
-            onClick={() => onCommand({ type: 'simulate_typing', deltaChars: 90 })}
-            title={isEn ? 'Simulate 20 words typed' : '模拟敲击 20 词推进旅途'}
+            onClick={() => onCommand({ type: 'open_roadmap_postcard' })}
           >
-            {isEn ? '⌨ +20w' : '⌨ +20词'}
+            {isEn ? '🗺 Roadmap' : '🗺 后续章节'}
           </button>
+          <button
+            type="button"
+            className="pj-pixel-btn pj-pixel-btn-xs"
+            onClick={() =>
+              onCommand({ type: 'story_set_language', lang: isEn ? 'zh' : 'en' })
+            }
+            title={isEn ? 'Switch language' : '切换中英文'}
+          >
+            {isEn ? '中文' : 'EN'}
+          </button>
+          {devToolsVisible && (
+            <button
+              type="button"
+              className="pj-pixel-btn"
+              onClick={() => onCommand({ type: 'simulate_typing', deltaChars: 90 })}
+              title={isEn ? 'Simulate 20 words typed' : '模拟敲击 20 词推进旅途'}
+            >
+              {isEn ? '⌨ +20w' : '⌨ +20词'}
+            </button>
+          )}
         </div>
+
+        {devToolsVisible && (
+          <div className="pj-row-actions" style={{ marginTop: 6 }}>
+            <button
+              type="button"
+              className={`pj-pixel-btn ${telemetry?.autoWalkActive ? 'pj-pixel-btn-primary' : ''}`}
+              onClick={() =>
+                onCommand({
+                  type: 'story_toggle_auto_walk',
+                  enabled: !telemetry?.autoWalkActive,
+                })
+              }
+              title={
+                isEn
+                  ? 'Automatically walk through all of Act 1, pausing cleanly at interactive story beats'
+                  : '自动持续前行并完整演绎第一章剧情（遇关键互动自动停步，演完自动继续）'
+              }
+            >
+              {telemetry?.autoWalkActive
+                ? isEn
+                  ? '■ Stop Auto-Walk'
+                  : '■ 停止自动走完剧情'
+                : isEn
+                  ? '▶ Auto-Walk Act 1'
+                  : '▶ 自动走完第一章剧情'}
+            </button>
+            <button
+              type="button"
+              className={`pj-pixel-btn pj-pixel-btn-xs ${(telemetry?.autoWalkSpeed ?? 1) === 1 ? 'pj-pixel-btn-primary' : ''}`}
+              onClick={() => onCommand({ type: 'story_set_auto_walk_speed', speed: 1 })}
+              title={isEn ? 'Normal speed (1x)' : '正常倍速（1x）'}
+            >
+              1x
+            </button>
+            <button
+              type="button"
+              className={`pj-pixel-btn pj-pixel-btn-xs ${telemetry?.autoWalkSpeed === 3 ? 'pj-pixel-btn-primary' : ''}`}
+              onClick={() => onCommand({ type: 'story_set_auto_walk_speed', speed: 3 })}
+              title={isEn ? 'Fast QA speed (3x walk & dialogue)' : '三倍速快速巡检（走路与对话同步加速）'}
+            >
+              3x
+            </button>
+            <button
+              type="button"
+              className="pj-pixel-btn"
+              onClick={() =>
+                onCommand({
+                  type: 'story_toggle_auto_walk',
+                  enabled: true,
+                  fromStart: true,
+                })
+              }
+              title={
+                isEn
+                  ? 'Reset to 0 TU (Prologue) and auto-walk the entire Act 1'
+                  : '从 0 TU 序章开始一键自动走完第一章完整剧情'
+              }
+            >
+              {isEn ? '↺ Auto from 0' : '↺ 从头自动看'}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* City map packs */}
@@ -455,8 +549,9 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
         )}
       </section>
 
-      {/* Hidden Step Bridge & Weather Debug */}
-      <section className="pj-section pj-section-footer">
+      {/* Hidden Step Bridge & Weather Debug (Dev Mode or 5x title click) */}
+      {devToolsVisible && (
+        <section className="pj-section pj-section-footer">
         <button
           type="button"
           className="pj-link-toggle"
@@ -535,8 +630,8 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
             </div>
             <div className="pj-section-title" style={{ marginTop: 6, marginBottom: 4 }}>
               {isEn
-                ? `Story Debug (${telemetry?.currentActTitle || 'Act 1'} · ${(telemetry?.unlockedSkills ?? []).length}/5 Skills)`
-                : `剧情调试（${telemetry?.currentActTitle || '第一幕'} · ${(telemetry?.unlockedSkills ?? []).length}/5 技能）`}
+                ? `Story Debug (${telemetry?.currentActTitle || 'Act 1'} · ${(telemetry?.unlockedSkills ?? []).length}/7 Skills)`
+                : `剧情调试（${telemetry?.currentActTitle || '第一幕'} · ${(telemetry?.unlockedSkills ?? []).length}/7 技能）`}
             </div>
             {(telemetry?.unlockedSkills ?? []).length > 0 && (
               <div className="pj-chip-list" style={{ marginBottom: 4 }}>
@@ -615,6 +710,19 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
                   ? `🔥 Fireball (${telemetry?.miniFireballReadyToday ? 'Ready' : 'Used'})`
                   : `🔥 火球术 (${telemetry?.miniFireballReadyToday ? '可用' : '冷却中'})`}
               </button>
+              {(telemetry?.unlockedSkills ?? []).includes('head_toss') && (
+                <button
+                  type="button"
+                  className={`pj-pixel-btn pj-pixel-btn-xs ${
+                    telemetry?.headTossReady ? 'pj-pixel-btn-primary' : ''
+                  }`}
+                  onClick={() => onCommand({ type: 'cast_head_toss' })}
+                >
+                  {isEn
+                    ? `☄️ Head-Toss (${telemetry?.headTossReady ? 'Ready' : 'Cooldown'})`
+                    : `☄️ 丢头术 (${telemetry?.headTossReady ? '可用' : '冷却中'})`}
+                </button>
+              )}
             </div>
             <div className="pj-weather-debug-row">
               <span>{isEn ? 'Language:' : '语言：'}</span>
@@ -639,7 +747,8 @@ export const MenuBarPopover: React.FC<MenuBarPopoverProps> = ({
             </div>
           </div>
         )}
-      </section>
+        </section>
+      )}
     </div>
   );
 };

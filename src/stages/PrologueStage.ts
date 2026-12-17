@@ -38,6 +38,9 @@ export class PrologueStage extends StageBase {
   public readonly cinematicLayer = new Container();
 
   private readonly broomLayer = new Graphics();
+  private readonly broomSprite = new Sprite(Texture.EMPTY);
+  private broomTexLoaded = false;
+  private broomTexLoading = false;
   private readonly bgBlackRect = new Graphics();
   private readonly frameSprite = new Sprite(Texture.EMPTY);
   private readonly titleCardContainer = new Container();
@@ -74,7 +77,10 @@ export class PrologueStage extends StageBase {
   constructor(logicalWidth: number, logicalHeight: number, groundY: number) {
     super(logicalWidth, logicalHeight, groundY);
 
+    this.broomSprite.anchor.set(0.5, 1.0);
+    this.broomSprite.visible = false;
     this.container.addChild(this.broomLayer);
+    this.container.addChild(this.broomSprite);
 
     this.frameSprite.anchor.set(0.5, 0.5);
     this.frameSprite.visible = false;
@@ -570,6 +576,7 @@ export class PrologueStage extends StageBase {
     if (this.elapsed >= tTotal) {
       this.active = false;
       this.broomLayer.clear();
+      this.broomSprite.visible = false;
       this.bubbleContainer.visible = false;
       this.cinematicLayer.visible = false;
       this.onExit();
@@ -607,19 +614,50 @@ export class PrologueStage extends StageBase {
 
   private drawBrokenBroom(landingX: number): void {
     const s = clamp(this.logicalHeight / 800, 1.0, 1.45);
-    const x = landingX + Math.round(90 * s);
-    const y = this.groundY - Math.round(6 * s);
+    const x = landingX + Math.round(92 * s);
+    const y = this.groundY + Math.round(4 * s);
+
+    if (!this.broomTexLoaded && !this.broomTexLoading) {
+      this.broomTexLoading = true;
+      void PackAssetLoader.loadPackTexture(
+        'maps',
+        this.packId,
+        'npcs/prologue_broom_gag.png'
+      ).then((sheet) => {
+        this.broomTexLoading = false;
+        if (!sheet) return;
+        const cw = Math.floor(sheet.width / 4);
+        const frames = PackAssetLoader.sliceSpriteSheet(sheet, cw, sheet.height, 0, 1, 0);
+        if (frames[0]) {
+          this.broomSprite.texture = frames[0];
+          this.broomTexLoaded = true;
+        }
+      });
+    }
+
+    if (this.broomTexLoaded && this.broomSprite.texture !== Texture.EMPTY) {
+      this.broomLayer.clear();
+      // Frame 0 uses the exact 480px cell height at Juni's 1:1 sprite scale
+      const targetH = Math.round(168 * (this.logicalHeight >= 900 ? 1.48 : 1.0));
+      const scale = targetH / Math.max(1, this.broomSprite.texture.height);
+      this.broomSprite.scale.set(scale);
+      this.broomSprite.x = x;
+      this.broomSprite.y = y;
+      this.broomSprite.visible = true;
+      return;
+    }
+
+    this.broomSprite.visible = false;
     this.broomLayer.clear();
-    // Left half of snapped broom handle
+    // Fallback vector while texture loads
     this.broomLayer
-      .moveTo(x - 36 * s, y)
-      .lineTo(x - 4 * s, y - 6 * s)
+      .moveTo(x - 36 * s, y - 10 * s)
+      .lineTo(x - 4 * s, y - 16 * s)
       .stroke({ color: 0x7c5338, width: 5 * s, cap: 'round' });
-    // Right half + straw bristles
     this.broomLayer
-      .moveTo(x + 6 * s, y - 4 * s)
-      .lineTo(x + 36 * s, y + 2 * s)
+      .moveTo(x + 6 * s, y - 14 * s)
+      .lineTo(x + 36 * s, y - 8 * s)
       .stroke({ color: 0x7c5338, width: 5 * s, cap: 'round' });
-    this.broomLayer.ellipse(x + 44 * s, y + 3 * s, 14 * s, 7 * s).fill(0xd9b86c);
+    this.broomLayer.ellipse(x + 44 * s, y - 7 * s, 14 * s, 7 * s).fill(0xd9b86c);
   }
 }

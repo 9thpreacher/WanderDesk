@@ -41,7 +41,8 @@ export class StoryDirector {
   private triggeredEventIds = new Set<string>();
   private unlockedSkills = new Set<SkillId>();
   private easterEggTriggeredDate: string | null = null;
-  private miniFireballUsedDate: string | null = null;
+  private miniFireballCooldownUntilMs = 0;
+  private headTossCooldownUntilMs = 0;
   private goggleUnlocked = false;
   private hoverUnlocked = false;
 
@@ -57,6 +58,9 @@ export class StoryDirector {
     this.story = bundledStories[key] ?? null;
     this.currentActNumber = 1;
     this.triggeredEventIds.clear();
+    // Fresh map session starts at 0 TU (before T1.4 Goggle awakening & Act 2 hover)
+    this.goggleUnlocked = false;
+    this.hoverUnlocked = false;
   }
 
   public hasStory(): boolean {
@@ -94,30 +98,34 @@ export class StoryDirector {
     return this.unlockedSkills.has(id);
   }
 
-  private getLocalDateKey(): string {
-    const now = new Date();
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
-      now.getDate()
-    ).padStart(2, '0')}`;
-  }
-
   public isMiniFireballReadyToday(): boolean {
-    return this.miniFireballUsedDate !== this.getLocalDateKey();
+    return Date.now() >= this.miniFireballCooldownUntilMs;
   }
 
   public consumeMiniFireballToday(): boolean {
-    const today = this.getLocalDateKey();
-    if (this.miniFireballUsedDate === today) {
+    const now = Date.now();
+    if (now < this.miniFireballCooldownUntilMs) {
       return false;
     }
-    this.miniFireballUsedDate = today;
+    this.miniFireballCooldownUntilMs = now + 2000;
     this.unlockedSkills.add('mini_fireball');
     this.saveUnlockedSkills();
-    try {
-      localStorage.setItem(MINI_FIREBALL_DATE_KEY, today);
-    } catch {
-      // Ignore
+    return true;
+  }
+
+  public isHeadTossReady(): boolean {
+    return this.unlockedSkills.has('head_toss') && Date.now() >= this.headTossCooldownUntilMs;
+  }
+
+  public consumeHeadToss(): boolean {
+    if (!this.unlockedSkills.has('head_toss')) {
+      return false;
     }
+    const now = Date.now();
+    if (now < this.headTossCooldownUntilMs) {
+      return false;
+    }
+    this.headTossCooldownUntilMs = now + 3000;
     return true;
   }
 
@@ -174,10 +182,13 @@ export class StoryDirector {
     if (!this.story) return;
     this.goggleUnlocked = false;
     this.hoverUnlocked = false;
+    this.miniFireballCooldownUntilMs = 0;
+    this.headTossCooldownUntilMs = 0;
     try {
       localStorage.removeItem(PROLOGUE_SEEN_KEY);
       localStorage.removeItem(GOGGLE_UNLOCKED_KEY);
       localStorage.removeItem(HOVER_UNLOCKED_KEY);
+      localStorage.removeItem(MINI_FIREBALL_DATE_KEY);
     } catch {
       // Ignore
     }
@@ -264,6 +275,18 @@ export class StoryDirector {
     const ev = this.getEventById(eventId);
     if (!ev) return null;
     this.jumpToTU(Math.max(0, ev.triggerTU - 30));
+    this.triggeredEventIds.add(ev.id);
+    this.fireStoryEvent(ev);
+    return ev;
+  }
+
+  /**
+   * Fires a follow-up story beat immediately in place without moving the camera or TU
+   * (used to seamlessly chain Sacred Tree T5.2 -> T5.3 -> T5.4 -> T5.5 while Juni stands still).
+   */
+  public triggerChainedEventById(eventId: string): StoryBeatEvent | null {
+    const ev = this.getEventById(eventId);
+    if (!ev) return null;
     this.triggeredEventIds.add(ev.id);
     this.fireStoryEvent(ev);
     return ev;
@@ -408,7 +431,6 @@ export class StoryDirector {
 
   private loadCompanionState(): void {
     try {
-      this.miniFireballUsedDate = localStorage.getItem(MINI_FIREBALL_DATE_KEY);
       this.goggleUnlocked = localStorage.getItem(GOGGLE_UNLOCKED_KEY) === '1';
       this.hoverUnlocked = localStorage.getItem(HOVER_UNLOCKED_KEY) === '1';
     } catch {

@@ -115,6 +115,13 @@ export class OverworldMapStage extends StageBase {
     this.onEnter();
   }
 
+  public cancel(): void {
+    this.active = false;
+    this.onComplete = null;
+    this.witchSprite.visible = false;
+    this.onExit();
+  }
+
   public update(dtSec: number): void {
     if (!this.active) return;
 

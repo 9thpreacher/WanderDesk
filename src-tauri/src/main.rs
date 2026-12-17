@@ -400,6 +400,33 @@ fn configure_desktop_background_window(window: &WebviewWindow) {
         }
         let _ = window.show();
     }
+
+    #[cfg(target_os = "windows")]
+    {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{
+            GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, HWND_BOTTOM,
+            SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, WS_EX_APPWINDOW, WS_EX_TOOLWINDOW,
+        };
+
+        if let Ok(hwnd) = window.hwnd() {
+            unsafe {
+                let raw_hwnd = hwnd.0 as windows_sys::Win32::Foundation::HWND;
+                let ex_style = GetWindowLongPtrW(raw_hwnd, GWL_EXSTYLE);
+                let next_style = (ex_style | WS_EX_TOOLWINDOW as isize) & !(WS_EX_APPWINDOW as isize);
+                SetWindowLongPtrW(raw_hwnd, GWL_EXSTYLE, next_style);
+                SetWindowPos(
+                    raw_hwnd,
+                    HWND_BOTTOM,
+                    0,
+                    0,
+                    0,
+                    0,
+                    SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                );
+            }
+        }
+        let _ = window.show();
+    }
 }
 
 fn apply_window_mode(app: &AppHandle, hit_state: &HitRegionState, fullscreen: bool) {
@@ -444,6 +471,45 @@ fn apply_window_mode(app: &AppHandle, hit_state: &HitRegionState, fullscreen: bo
                 }
             }
         }
+
+        #[cfg(target_os = "windows")]
+        {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                SetWindowPos, HWND_BOTTOM, HWND_NOTOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            };
+
+            if let Ok(Some(mon)) = window.current_monitor() {
+                let _ = window.set_position(*mon.position());
+                let _ = window.set_size(*mon.size());
+            }
+            if let Ok(hwnd) = window.hwnd() {
+                unsafe {
+                    let raw_hwnd = hwnd.0 as windows_sys::Win32::Foundation::HWND;
+                    if fullscreen {
+                        SetWindowPos(
+                            raw_hwnd,
+                            HWND_NOTOPMOST,
+                            0,
+                            0,
+                            0,
+                            0,
+                            SWP_NOMOVE | SWP_NOSIZE,
+                        );
+                        let _ = window.set_focus();
+                    } else {
+                        SetWindowPos(
+                            raw_hwnd,
+                            HWND_BOTTOM,
+                            0,
+                            0,
+                            0,
+                            0,
+                            SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                        );
+                    }
+                }
+            }
+        }
     });
 }
 
@@ -472,6 +538,29 @@ fn apply_canvas_interactivity(app: &AppHandle, interactive: bool) {
                     if interactive {
                         ns_window.orderFrontRegardless();
                     }
+                }
+            }
+        }
+
+        #[cfg(target_os = "windows")]
+        {
+            use windows_sys::Win32::UI::WindowsAndMessaging::{
+                SetWindowPos, HWND_BOTTOM, HWND_TOP, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE,
+            };
+
+            if let Ok(hwnd) = window.hwnd() {
+                unsafe {
+                    let raw_hwnd = hwnd.0 as windows_sys::Win32::Foundation::HWND;
+                    let z_order = if interactive { HWND_TOP } else { HWND_BOTTOM };
+                    SetWindowPos(
+                        raw_hwnd,
+                        z_order,
+                        0,
+                        0,
+                        0,
+                        0,
+                        SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+                    );
                 }
             }
         }
@@ -587,10 +676,10 @@ fn setup_system_tray(app: &tauri::App, monitor_state: &MonitorManagerState) -> t
     let monitors = monitor_manager::list_monitors(app_handle);
     let active_idx = monitor_state.active_index();
 
-    let display_submenu = Submenu::new(app_handle, "显示屏幕", true)?;
+    let display_submenu = Submenu::new(app_handle, "Display / 显示屏幕", true)?;
     let mut check_items: Vec<(usize, CheckMenuItem<tauri::Wry>)> = Vec::new();
     for m in &monitors {
-        let tag = if m.is_primary { "主屏" } else { "副屏" };
+        let tag = if m.is_primary { "Primary · 主屏" } else { "Secondary · 副屏" };
         let label = format!(
             "[{}] {} ({}x{})",
             tag, m.name, m.size.width, m.size.height
@@ -610,16 +699,16 @@ fn setup_system_tray(app: &tauri::App, monitor_state: &MonitorManagerState) -> t
     monitor_state.set_tray_items(check_items);
 
     let open_panel_item =
-        MenuItem::with_id(app_handle, "open_panel", "打开控制面板", true, None::<&str>)?;
+        MenuItem::with_id(app_handle, "open_panel", "Open Panel / 打开控制面板", true, None::<&str>)?;
     let toggle_fullscreen_item = MenuItem::with_id(
         app_handle,
         "toggle_fullscreen",
-        "切换全屏 / 桌面模式",
+        "Fullscreen / Desktop · 切换全屏/桌面",
         true,
         None::<&str>,
     )?;
     let separator = PredefinedMenuItem::separator(app_handle)?;
-    let quit_item = MenuItem::with_id(app_handle, "quit_app", "退出", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app_handle, "quit_app", "Quit / 退出", true, None::<&str>)?;
 
     let menu = Menu::with_items(
         app_handle,
@@ -634,7 +723,7 @@ fn setup_system_tray(app: &tauri::App, monitor_state: &MonitorManagerState) -> t
 
     let monitor_state_for_menu = monitor_state.clone();
     let mut builder = TrayIconBuilder::with_id("pixel-journey-tray")
-        .tooltip("Pixel Journey Desktop")
+        .tooltip("WanderDesk")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(move |app, event| {
@@ -679,8 +768,22 @@ fn setup_system_tray(app: &tauri::App, monitor_state: &MonitorManagerState) -> t
                     if is_visible {
                         let _ = popover.hide();
                     } else {
-                        let target_x = (position.x as i32).saturating_sub(192);
-                        let target_y = (position.y as i32).saturating_add(12);
+                        let scale = popover.scale_factor().unwrap_or(1.0);
+                        let pop_w = (384.0 * scale) as i32;
+                        let pop_h = (580.0 * scale) as i32;
+                        let mut target_x = (position.x as i32).saturating_sub(pop_w / 2);
+                        // Open below menu bar on macOS (top) and above taskbar on Windows (bottom)
+                        let mut target_y = if position.y > 420.0 {
+                            (position.y as i32).saturating_sub(pop_h + (14.0 * scale) as i32)
+                        } else {
+                            (position.y as i32).saturating_add((12.0 * scale) as i32)
+                        };
+                        if target_x < 12 {
+                            target_x = 12;
+                        }
+                        if target_y < 12 {
+                            target_y = 12;
+                        }
                         let _ = popover.set_position(PhysicalPosition::new(target_x, target_y));
                         let _ = popover.show();
                         let _ = popover.set_focus();
@@ -759,5 +862,5 @@ fn main() {
             append_story_history
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Pixel Journey Desktop");
+        .expect("error while running WanderDesk");
 }
